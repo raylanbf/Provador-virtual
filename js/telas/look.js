@@ -4,18 +4,29 @@ import {
 import {
   chaveDaCombinacao, pecasDaCombinacao, serveParaOcasiao, sugerirAjuste, sugerirAlternativa, sugerirLook,
 } from '../combinacao.js';
-import { CLIMAS, OCASIOES } from '../constantes.js';
+import { CLIMAS, OCASIOES, TIPO } from '../constantes.js';
 import { sugerirComIA } from '../consultora-ia.js';
 import {
-  $, avisarFalhaAoSalvar, criar, criarBotao, criarFoto, criarNome, desenharOpcoes, mostrarMensagem,
+  $, avisarFalhaAoSalvar, criar, criarBotao, criarFoto, desenharOpcoes, mostrarMensagem,
 } from '../dom.js';
 import { atualizarTela, estado, pecasSelecionadas } from '../estado.js';
+import { nomeDaPeca } from '../pecas.js';
 
 const PREFERENCIA_IA = 'ia';
 const MENSAGENS_DE_ERRO = {
   conflito: 'As regras de combinação bloquearam todas as opções. Cadastre uma peça neutra e lisa.',
   'faltam-pecas': 'Faltam peças para essa ocasião.',
 };
+// Classe CSS que posiciona cada tipo no arco, como no corpo.
+const POSICOES = {
+  [TIPO.SOBREPOSICAO]: 'sobreposicao',
+  [TIPO.CIMA]: 'cima',
+  [TIPO.UNICA]: 'unica',
+  [TIPO.BAIXO]: 'baixo',
+  [TIPO.CALCADO]: 'calcado',
+  [TIPO.BOLSA]: 'bolsa',
+};
+const TIPOS_COM_VAGA = [TIPO.BOLSA, TIPO.CALCADO];
 let ia;
 
 const contextoAtual = () => ({ ...estado, soCapsula: $('capsula').checked });
@@ -25,13 +36,26 @@ function mudarEstado(mudancas) {
   atualizarTela();
 }
 
+const criarVaga = tipo => criar('div', { className: `vaga ${POSICOES[tipo]}`, textContent: tipo });
+
+function criarItemDoLook(peca) {
+  const travada = estado.ancora === peca.id;
+  return criar('div', { className: 'item' },
+    criar('span', { textContent: nomeDaPeca(peca) }),
+    criarBotao(travada ? 'Âncora travada' : 'Travar âncora',
+      () => mudarEstado({ ancora: travada ? null : peca.id }), travada));
+}
+
 function desenharSelecao() {
-  $('tela').replaceChildren(...pecasSelecionadas().map(peca => {
-    const travada = estado.ancora === peca.id;
-    return criar('figure', {}, criarFoto(peca), criarNome(peca),
-      criarBotao(travada ? 'Âncora travada' : 'Travar âncora',
-        () => mudarEstado({ ancora: travada ? null : peca.id }), travada));
-  }));
+  const pecas = pecasSelecionadas();
+  const vagas = pecas.length
+    ? TIPOS_COM_VAGA.filter(tipo => !pecas.some(peca => peca.tipo === tipo))
+    : [];
+  $('tela').replaceChildren(
+    ...pecas.map(peca => criar('figure', { className: POSICOES[peca.tipo] }, criarFoto(peca))),
+    ...vagas.map(criarVaga),
+  );
+  $('pecas').replaceChildren(...pecas.map(criarItemDoLook));
 }
 
 function desenharAlternativa() {

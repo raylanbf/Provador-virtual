@@ -124,13 +124,17 @@ label.c input {
 }
 
 .arco {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  grid-template-areas:
+    "sobreposicao cima bolsa"
+    "sobreposicao baixo bolsa"
+    "calcado calcado calcado";
+  place-items: center;
   align-content: center;
-  gap: 8px;
+  gap: 4px 6px;
   min-height: 300px;
-  padding: 44px 12px 12px;
+  padding: 44px 12px 16px;
   border: 3px solid var(--ac);
   border-radius: 200px 200px 14px 14px;
   margin: 10px 0;
@@ -138,13 +142,11 @@ label.c input {
 
 .arco:empty::before {
   content: "Seu look aparece aqui";
+  grid-column: 1 / -1;
   color: var(--mu);
   font-family: Marcellus,Georgia,serif;
 }
 
-.arco figure {
-  width: 44%;
-}
 
 figure {
   margin: 0;
@@ -165,6 +167,103 @@ img {
 
 img.sel {
   border-color: var(--ac);
+}
+
+.arco img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  aspect-ratio: auto;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  margin: auto;
+}
+
+.cima {
+  grid-area: cima;
+  align-self: end;
+}
+
+.cima img {
+  max-width: min(100%, 170px);
+  max-height: 160px;
+}
+
+.baixo {
+  grid-area: baixo;
+  align-self: start;
+}
+
+.baixo img {
+  max-height: 260px;
+}
+
+.unica {
+  grid-row: 1 / 3;
+  grid-column: 2;
+}
+
+.unica img {
+  max-height: 400px;
+}
+
+.sobreposicao {
+  grid-area: sobreposicao;
+}
+
+.bolsa {
+  grid-area: bolsa;
+}
+
+.sobreposicao img,
+.bolsa img {
+  max-height: 180px;
+}
+
+.calcado {
+  grid-area: calcado;
+  margin-top: 8px;
+}
+
+.calcado img {
+  max-width: 150px;
+  max-height: 90px;
+}
+
+.vaga {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 84px;
+  border: 1px dashed var(--ln);
+  border-radius: 12px;
+  color: var(--mu);
+  font-size: .75rem;
+}
+
+.vaga.calcado {
+  width: 130px;
+  height: 52px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--ln);
+}
+
+.item button {
+  flex: none;
+  font-size: .75rem;
+  padding: 4px 8px;
+}
+
+#pecas {
+  margin-bottom: 12px;
 }
 
 .g {
