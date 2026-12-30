@@ -10,15 +10,17 @@ import {
   $, avisarFalhaAoSalvar, criar, criarBotao, criarFoto, desenharOpcoes, mostrarMensagem,
 } from '../dom.js';
 import { atualizarTela, estado, pecasSelecionadas } from '../estado.js';
+import { lerPixels } from '../imagem.js';
 import { nomeDaPeca } from '../pecas.js';
+import { lerSilhueta, posicionarPeca, posicionarVaga, proporcaoDoPalco } from '../proporcao.js';
 
 const PREFERENCIA_IA = 'ia';
 const MENSAGENS_DE_ERRO = {
   conflito: 'As regras de combinação bloquearam todas as opções. Cadastre uma peça neutra e lisa.',
   'faltam-pecas': 'Faltam peças para essa ocasião.',
 };
-// Classe CSS que posiciona cada tipo no arco, como no corpo.
-const POSICOES = {
+// Classe CSS que define a camada de cada tipo.
+const CAMADAS = {
   [TIPO.SOBREPOSICAO]: 'sobreposicao',
   [TIPO.CIMA]: 'cima',
   [TIPO.UNICA]: 'unica',
@@ -27,6 +29,7 @@ const POSICOES = {
   [TIPO.BOLSA]: 'bolsa',
 };
 const TIPOS_COM_VAGA = [TIPO.BOLSA, TIPO.CALCADO];
+const silhuetas = new Map(); // por foto, para não medir a mesma imagem de novo
 let ia;
 
 const contextoAtual = () => ({ ...estado, soCapsula: $('capsula').checked });
@@ -36,7 +39,26 @@ function mudarEstado(mudancas) {
   atualizarTela();
 }
 
-const criarVaga = tipo => criar('div', { className: `vaga ${POSICOES[tipo]}`, textContent: tipo });
+function criarVaga(tipo, comSobreposicao) {
+  const vaga = criar('div', { className: `vaga ${CAMADAS[tipo]}`, textContent: tipo });
+  Object.assign(vaga.style, posicionarVaga(tipo, comSobreposicao));
+  return vaga;
+}
+
+/** A peça só aparece depois de medida, para não surgir no tamanho errado. */
+function criarPecaNoPalco(peca, comSobreposicao) {
+  const foto = criarFoto(peca);
+  const figura = criar('figure', { className: CAMADAS[peca.tipo], hidden: true }, foto);
+  const posicionar = () => {
+    if (!silhuetas.has(peca.foto)) silhuetas.set(peca.foto, lerSilhueta(lerPixels(foto)));
+    Object.assign(figura.style, posicionarPeca(peca, silhuetas.get(peca.foto), comSobreposicao));
+    figura.hidden = false;
+  };
+  if (silhuetas.has(peca.foto)) posicionar();
+  else foto.onload = posicionar;
+  foto.loading = 'eager'; // escondida, uma imagem lazy não carregaria
+  return figura;
+}
 
 function criarItemDoLook(peca) {
   const travada = estado.ancora === peca.id;
@@ -48,13 +70,15 @@ function criarItemDoLook(peca) {
 
 function desenharSelecao() {
   const pecas = pecasSelecionadas();
+  const comSobreposicao = pecas.some(peca => peca.tipo === TIPO.SOBREPOSICAO);
   const vagas = pecas.length
     ? TIPOS_COM_VAGA.filter(tipo => !pecas.some(peca => peca.tipo === tipo))
     : [];
   $('tela').replaceChildren(
-    ...pecas.map(peca => criar('figure', { className: POSICOES[peca.tipo] }, criarFoto(peca))),
-    ...vagas.map(criarVaga),
+    ...pecas.map(peca => criarPecaNoPalco(peca, comSobreposicao)),
+    ...vagas.map(tipo => criarVaga(tipo, comSobreposicao)),
   );
+  $('tela').style.aspectRatio = pecas.length ? proporcaoDoPalco(comSobreposicao) : '';
   $('pecas').replaceChildren(...pecas.map(criarItemDoLook));
 }
 
