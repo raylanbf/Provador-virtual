@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Provador virtual</title>
+<meta name="claude:search" content="Um armário digital: cadastre roupas com foto e receba um look principal e uma alternativa por ocasião e clima. Espelho em arco, pensado para celular.">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--tx:#231d14;--mu:#6b6152;--ac:#7c5f2c;--on:#fff;--ln:#e6dbc6;--sf:#f7f2e8;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px Figtree,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400}h1{text-align:center;margin:4px 0 14px}h2{font-size:1.1rem;margin:20px 0 8px}
+input,select,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px}
+input,select{width:100%;margin:4px 0 10px}button{cursor:pointer}button:disabled{opacity:.5}
+.p{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:600}.w{width:100%;margin-bottom:8px}
+nav,.row{display:flex;gap:6px;margin-bottom:8px}nav button,.row button{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.chips button{border-radius:99px;padding:6px 11px;font-size:.82rem;background:var(--sf)}.chips button.p{background:var(--ac)}
+label.c{display:flex;gap:8px;align-items:center;margin:6px 0}label.c input{width:auto;margin:0}
+.arco{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:8px;min-height:300px;padding:44px 12px 12px;border:3px solid var(--ac);border-radius:200px 200px 14px 14px;margin:10px 0}
+.arco:empty::before{content:"Seu look aparece aqui";color:var(--mu);font-family:Marcellus,Georgia,serif}
+.arco figure{width:44%}figure{margin:0;text-align:center;position:relative;font-size:.78rem}
+img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#fff;border:3px solid var(--ln);border-radius:12px;display:block}img.sel{border-color:var(--ac)}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;min-height:2.6em;margin:4px 0;overflow-wrap:break-word}
+.b{position:absolute;top:6px;left:6px;font-size:.6rem;background:var(--ac);color:var(--on);border-radius:5px;padding:1px 5px}
+figure button{font-size:.75rem;padding:4px 8px}
+.mini{display:flex;gap:6px;align-items:center;overflow-x:auto;margin:6px 0}.mini img{width:60px;flex:none}.mini button{flex:none}
+dialog{width:min(92vw,420px);border:1px solid var(--ln);border-radius:16px;background:var(--bg);color:var(--tx)}
+p{color:var(--mu);margin:8px 0}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Provador virtual</h1>
+<nav id="nav"></nav>
+<p id="msg" role="status"></p>
+<div id="ver">
+ <div class="chips" id="ocs"></div><div class="chips" id="climas"></div>
+ <label class="c"><input type="checkbox" role="switch" id="capsula">Só cápsula (Basic)</label>
+ <label class="c"><input type="checkbox" role="switch" id="usarIA">Usar IA (opcional)</label>
+ <button class="p w" id="go">O que vestir?</button>
+ <div class="arco" id="tela"></div>
+ <div class="row"><button id="salvar">Salvar look</button><button id="usei">Usei hoje</button></div>
+ <div id="altBox" hidden><h2>Alternativa rápida</h2><div class="mini" id="alt"></div></div>
+ <h2>Looks salvos</h2><div id="looks"></div>
+</div>
+<div id="armario" hidden><div class="chips" id="filtros"></div><div id="lista"></div></div>
+<div id="novo" hidden>
+ <label>Foto<input type="file" id="foto" accept="image/*"></label>
+ <label class="c"><input type="checkbox" id="recortar">Tentar apagar o fundo</label>
+ <label>Legenda<input id="nome" maxlength="50" placeholder="Ex.: calça basic preta"></label>
+ <label>Legenda padronizada (pode editar)<input id="padrao" maxlength="60"></label>
+ <label>Tipo<select id="tipo"></select></label>
+ <label>Estilo<select id="estilo"><option value="">Sem estilo</option></select></label>
+ <div id="uso"></div>
+ <button class="p w" id="add" disabled>Salvar peça</button>
+</div>
+<p id="st">Carregando seu armário…</p>
+<dialog id="dlg"></dialog>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const h=(t,p,...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const TIPOS=['Sobreposição','Parte de cima','Peça única','Parte de baixo','Calçado','Bolsa'];
+const EMENDA='Trabalho + Faculdade',OC=[EMENDA,'Faculdade','Cursinho / trabalho','Passeio','Festa','Academia'];
+const ESTILOS=['Basic / Cápsula','Casual Chic','Festa','Esportivo'];
+const OBJ=['calça','saia','short','vestido','macacão','blusa','camiseta','camisa','regata','cropped','top','body','legging','jaqueta','blazer','casaco','moletom','cardigã','suéter','tênis','sandália','bota','sapatilha','sapato','salto','chinelo','mochila','bolsa'];
+const COR=['preto','preta','branco','branca','azul','jeans','bege','marrom','caramelo','nude','cinza','verde','vermelho','vermelha','vinho','rosa','roxo','roxa','lilás','amarelo','amarela','laranja','dourado','dourada','prata','off-white','estampado','estampada'];
+let itens=[],looks=[],sel={},alt={},ancora=null,oc=EMENDA,clima='Calor',filtro='Todos',col,cl,assets,ia;
+
+const legenda=p=>p.rawCaption??p.nome??'';
+const basic=p=>p.capsula??/\bbasic\b/i.test(legenda(p));
+const para=p=>p.para?.length?p.para:p.uso==='Qualquer ocasião'?OC:p.uso?[p.uso]:[];
+const achar=(t,l)=>{const w=t.toLowerCase().split(/[\s,.;/]+/);return l.find(x=>w.includes(x))};
+const maius=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function padronizar(raw,tipo,estilo,ocs){
+  const obj=achar(raw,OBJ)||tipo.toLowerCase(),cor=achar(raw,COR);
+  return maius(obj)+(cor?' '+cor:'')+' • '+(/\bbasic\b/i.test(raw)?'Basic':estilo||ocs[0]||'Dia a dia');
+}
+const nomeDe=p=>p.standardizedCaption||padronizar(legenda(p),p.tipo,p.estilo,para(p));
+const img=p=>h('img',{src:'/_blob/'+p.foto,alt:nomeDe(p)});
+const msg=t=>$('msg').textContent=t;
+const falha=()=>msg('Não consegui salvar. Tente de novo.');
+const escolhidas=(m=sel)=>TIPOS.map(t=>itens.find(p=>p.id===m[t])).filter(Boolean);
+const chave=m=>escolhidas(m).map(p=>p.id).join('|');
+const bt=(t,f,on,c='')=>h('button',{type:'button',textContent:t,onclick:f,className:on?'p':c});
+
+function vestir(p){
+  if(sel[p.tipo]===p.id)delete sel[p.tipo];else{
+    sel[p.tipo]=p.id;
+    if(p.tipo==='Peça única'){delete sel['Parte de cima'];delete sel['Parte de baixo']}
+    else if(p.tipo.startsWith('Parte'))delete sel['Peça única'];
+  }
+  desenha();
+}
+function aba(a){
+  ['ver','armario','novo'].forEach(i=>$(i).hidden=i!==a);msg('');
+  $('nav').replaceChildren(...[['ver','Look'],['armario','Armário'],['novo','Adicionar']].map(([i,t])=>bt(t,()=>aba(i),i===a)));
+}
+function chips(id,lista,atual,set){$(id).replaceChildren(...lista.map(o=>bt(o,()=>{set(o);desenha()},o===atual)))}
+
+function desenha(){
+  chips('ocs',OC,oc,o=>oc=o);chips('climas',['Calor','Frio'],clima,o=>clima=o);
+  chips('filtros',['Todos','Cápsula (Basic)',...TIPOS],filtro,o=>filtro=o);
+  $('tela').replaceChildren(...escolhidas().map(p=>h('figure',{},img(p),h('div',{className:'n',textContent:nomeDe(p)}),
+    bt(ancora===p.id?'Âncora travada':'Travar âncora',()=>{ancora=ancora===p.id?null:p.id;desenha()},ancora===p.id))));
+  const a=escolhidas(alt);$('altBox').hidden=!a.length;
+  $('alt').replaceChildren(...a.map(img),bt('Usar esta',()=>{[sel,alt]=[alt,sel];desenha()}));
+  $('lista').replaceChildren(...TIPOS.flatMap(t=>{
+    const l=itens.filter(p=>p.tipo===t&&(filtro==='Todos'||filtro===t||(filtro==='Cápsula (Basic)'&&basic(p))));
+    if(!l.length)return[];
+    return[h('h2',{textContent:`${t} (${l.length})`}),h('div',{className:'g'},...l.map(p=>{
+      const i=img(p);i.className=sel[t]===p.id?'sel':'';i.onclick=()=>vestir(p);
+      const f=h('figure',{},i,h('div',{className:'n',textContent:nomeDe(p)}),bt('Detalhes',()=>detalhes(p)));
+      if(basic(p))f.append(h('span',{className:'b',textContent:'BASIC'}));
+      return f}))];
+  }));
+  if(!itens.length)$('lista').append(h('p',{textContent:'Armário vazio. Cadastre a primeira peça em Adicionar.'}));
+  $('looks').replaceChildren(...looks.map(k=>{
+    const ps=(k.pecas||[]).map(id=>itens.find(p=>p.id===id)).filter(Boolean);
+    const x=bt('Apagar',()=>{if(x.textContent==='Apagar'){x.textContent='Confirmar?';return}cl.doc(k.id).delete().catch(falha)});
+    return h('div',{className:'mini'},...ps.map(img),bt('Abrir',()=>{sel={};alt={};ps.forEach(p=>sel[p.tipo]=p.id);desenha();scrollTo(0,0)}),x)}));
+}
+
+const caixas=(box,marc)=>box.replaceChildren(h('div',{textContent:'Para que serve'}),...OC.map(o=>h('label',{className:'c'},h('input',{type:'checkbox',value:o,checked:marc.includes(o)}),o)));
+const marcadas=box=>[...box.querySelectorAll('input:checked')].map(c=>c.value);
+const opcoes=(s,l,v)=>{l.forEach(o=>s.add(new Option(o)));s.value=v};
+
+function detalhes(p){
+  const nome=h('input',{value:nomeDe(p),maxLength:60}),est=h('select',{},new Option('Sem estilo','')),uso=h('div'),aviso=h('p'),tp=h('select'),troca=h('input',{type:'file',accept:'image/*'}),corte=h('input',{type:'checkbox'});
+  opcoes(tp,TIPOS,p.tipo);
+  opcoes(est,ESTILOS,p.estilo||(basic(p)?ESTILOS[0]:''));caixas(uso,para(p));
+  const eraBasic=est.value===ESTILOS[0];
+  const rm=bt('Remover',async()=>{
+    rm.disabled=true;
+    try{await col.doc(p.id).delete();$('dlg').close();await assets.delete?.(p.foto)}catch(e){aviso.textContent='Não consegui remover.'}
+  });
+  const ok=bt('Salvar',async()=>{
+    const v=marcadas(uso);if(!v.length){aviso.textContent='Marque pelo menos uma ocasião.';return}
+    const agora=est.value===ESTILOS[0];
+    const f=troca.files[0],nova={};ok.disabled=true;aviso.textContent='Salvando…';
+    try{if(f){nova.foto=(await assets.upload(await menor(f,corte.checked))).id;nova.desc=''}await col.doc(p.id).update({...nova,tipo:tp.value,rawCaption:legenda(p),standardizedCaption:nome.value.trim(),estilo:est.value,capsula:agora===eraBasic?basic(p):agora,para:v});if(tp.value!==p.tipo&&sel[p.tipo]===p.id)delete sel[p.tipo];$('dlg').close();desenha();if(f)await assets.delete?.(p.foto)}
+    catch(e){ok.disabled=false;aviso.textContent='Não consegui salvar.'}
+  },true);
+  $('dlg').replaceChildren(img(p),h('p',{textContent:`Legenda original: ${legenda(p)||'(vazia)'}. Usada ${p.usos||0}x.`}),h('label',{},'Legenda padronizada',nome),h('label',{},'Trocar foto (opcional)',troca),h('label',{className:'c'},corte,'Tentar apagar o fundo da nova foto'),h('label',{},'Tipo',tp),h('label',{},'Estilo',est),uso,aviso,h('div',{className:'row'},ok,bt('Fechar',()=>$('dlg').close()),rm));
+  $('dlg').firstChild.style.width='40%';$('dlg').showModal();
+}
+
+const trabalho=()=>[EMENDA,'Faculdade','Cursinho / trabalho'].includes(oc);
+function serve(p){
+  if($('capsula').checked&&!basic(p))return false;
+  if(trabalho()&&p.estilo==='Esportivo'&&!['Calçado','Bolsa'].includes(p.tipo))return false;
+  const t=para(p);
+  return t.includes(oc)||(oc===EMENDA&&t.includes('Faculdade')&&t.includes('Cursinho / trabalho'));
+}
+// motor de regras (sem IA)
+const sem=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const CORES=[['estampado',/estampa|florid|listrad|hippie|xadrez|poa\b|animal print/],['off-white',/off[- ]?white/],['preto',/\bpret[oa]/],['branco',/\bbranc[oa]/],['bege/nude',/\bbege|\bnude|\bareia|\bcreme/],['cinza',/\bcinza/],['marinho',/marinho/],['marrom',/marrom|caramelo/],['verde',/\bverde/],['azul',/\bazul/],['rosa',/\brosa|fucsia|magenta|\bpink/],['vinho/vermelho',/\bvinho|vermelh|bordo/],['amarelo',/amarel/],['laranja',/laranja/],['jeans',/jeans/]];
+const NEUTROS=['preto','branco','off-white','bege/nude','cinza','marinho','jeans','marrom'];
+function classificar(p){
+  const t=sem([legenda(p),(p.standardizedCaption||'').split('•')[0],p.desc||''].join(' ')),e=p.estilo||'';
+  const cor=CORES.find(c=>c[1].test(t))?.[0];
+  const v=t.replace(/mangas? (longa|comprida)s?/g,'');
+  return{cor,familia:cor?(NEUTROS.includes(cor)?'neutro':'cromatico'):null,
+    brilho:/brilh|paete|metalizad|\bgala\b/.test(t),estampado:cor==='estampado',
+    volume:/cropped|\btop\b|\bfaixa\b|legging|\bjust[oa]\b/.test(v)?'justo':/\bamplo|\bampla|\blong[oa]\b|\blarg[oa]|fluid|pantalona|oversized/.test(v)?'amplo':'reto',
+    esportivo:e==='Esportivo'||/academia|esportiv/.test(t),
+    formal:e==='Festa'||/\bgala\b|\bfesta\b|brilhant/.test(t),
+    trabalho:/social|blazer|alfaiataria/.test(t),
+    basic:basic(p),manga:/mangas? (longa|comprida)/.test(t),
+    pesado:p.tipo==='Sobreposição'&&/casaco|sobretudo|moletom|puffer|couro|\bla\b|inverno/.test(t)};
+}
+function bloqueado(cs){
+  const est=cs.filter(c=>c.estampado).length;
+  return est>1||(est>0&&cs.some(c=>c.brilho))
+    ||(cs.some(c=>c.esportivo)&&cs.some(c=>c.formal||c.trabalho))
+    ||(cs.filter(c=>c.familia==='cromatico').length>1&&!cs.some(c=>c.familia==='neutro'))
+    ||(clima==='Calor'&&cs.some(c=>c.pesado));
+}
+const ANALOGAS=[['azul','verde'],['vinho/vermelho','rosa'],['amarelo','laranja'],['laranja','vinho/vermelho'],['verde','amarelo']];
+function pontuar(m){
+  const ps=escolhidas(m),cs=ps.map(classificar);let n=0;const porque=[];
+  const cores=cs.map(c=>c.cor).filter(Boolean),crom=cs.filter(c=>c.familia==='cromatico'),neu=cs.filter(c=>c.familia==='neutro');
+  if(cores.length>1&&new Set(cores).size===1&&cores[0]!=='estampado'){n+=4;porque.push('Monocromático')}
+  else if(crom.length===1&&neu.length){n+=4;porque.push('Harmonia neutra + ponto de cor (60-30-10)')}
+  const dif=[...new Set(crom.map(c=>c.cor))];
+  if(dif.length===2&&ANALOGAS.some(a=>a.every(x=>dif.includes(x)))){n+=3;porque.push('Harmonia análoga')}
+  const de=t=>{const p=ps.find(p=>p.tipo===t);return p&&classificar(p)};
+  const c=de('Parte de cima'),b=de('Parte de baixo');
+  if(c&&b&&((c.volume==='justo'&&b.volume!=='justo')||(c.volume==='amplo'&&b.volume==='justo'))){n+=3;porque.push(`Equilíbrio de volume: ${c.volume} + ${b.volume}`)}
+  for(const p of ps){
+    if(basic(p))n+=2;
+    const mesmo=itens.filter(x=>x.tipo===p.tipo),media=mesmo.reduce((s,x)=>s+(x.usos||0),0)/mesmo.length;
+    if((p.usos||0)<media)n+=2;
+  }
+  const terceira=ps.some(p=>p.tipo==='Sobreposição'),base=[c,b,de('Peça única')].filter(Boolean);
+  if(oc===EMENDA&&terceira&&base.every(x=>x.familia==='neutro')){n+=2;porque.push('Base neutra + terceira peça')}
+  if(clima==='Frio'&&(terceira||cs.some(x=>x.manga))){n+=3;porque.push('Camada extra para o frio')}
+  return{m,n,porque:porque[0]||'Combinação sem conflitos'};
+}
+function sortear(){
+  const a=itens.find(p=>p.id===ancora),sorte=l=>l[Math.random()*l.length|0];
+  const lista=t=>a?.tipo===t?[a]:itens.filter(p=>p.tipo===t&&serve(p));
+  const c=sorte(lista('Parte de cima')),b=sorte(lista('Parte de baixo')),q=sorte(lista('Peça única')),par=c&&b;
+  const uni=q&&a?.tipo!=='Parte de cima'&&a?.tipo!=='Parte de baixo'&&(a?.tipo==='Peça única'||!par||Math.random()<.4);
+  const m=uni?{'Peça única':q.id}:par?{'Parte de cima':c.id,'Parte de baixo':b.id}:null;
+  if(!m)return{};
+  const vale=x=>!bloqueado(escolhidas(x).map(classificar));
+  for(const t of['Sobreposição','Calçado','Bolsa']){
+    if(t==='Sobreposição'&&clima!=='Frio'&&a?.tipo!==t&&Math.random()<.5)continue;
+    const l=lista(t).filter(p=>vale({...m,[t]:p.id}));
+    if(a?.tipo===t)m[t]=a.id;else if(l.length)m[t]=sorte(l).id;
+  }
+  return m;
+}
+function ranking(de){
+  const vistos=new Map();
+  for(let i=0;i<50;i++){const m=sortear(),k=chave(m);if(k&&!de.includes(k)&&!vistos.has(k)&&!bloqueado(escolhidas(m).map(classificar)))vistos.set(k,pontuar(m))}
+  return[...vistos.values()].sort((x,y)=>y.n-x.n);
+}
+const pega=l=>l[Math.random()*Math.min(3,l.length)|0];
+const diferente=de=>pega(ranking(de))?.m||{};
+function ajuste(){
+  if(oc!==EMENDA)return'';
+  const p=itens.find(x=>['Sobreposição','Bolsa','Calçado'].includes(x.tipo)&&serve(x)&&sel[x.tipo]!==x.id);
+  return p?` Ajuste opcional para a segunda parte do dia: ${nomeDe(p)}.`:'';
+}
+function semIA(){
+  const antes=chave(sel);
+  let melhor=pega(ranking([antes])),repetido=false;
+  if(!melhor){melhor=pega(ranking([]));repetido=true}
+  if(!melhor){const tem=chave(sortear());sel={};alt={};desenha();return msg(tem?'As regras de combinação bloquearam todas as opções. Cadastre uma peça neutra e lisa.':'Faltam peças para essa ocasião.')}
+  sel=melhor.m;alt=diferente([chave(sel)]);desenha();
+  msg((repetido?'Não achei outra combinação. ':'')+melhor.porque+'.'+ajuste());
+}
+async function paraIA(p){
+  const i=img(p);await i.decode();
+  const k=Math.min(1,512/Math.max(i.naturalWidth,i.naturalHeight)),c=h('canvas',{width:i.naturalWidth*k,height:i.naturalHeight*k}),g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.8));
+}
+$('go').onclick=async()=>{
+  const l=itens.filter(p=>serve(p)||p.id===ancora);
+  if(!$('usarIA').checked||!ia||!l.length)return semIA();
+  $('go').disabled=true;msg('Pensando no look…');
+  try{
+    if((await ia.limits()).images)for(const p of l.filter(p=>!p.desc)){
+      const r=await ia('Descreva esta peça de roupa em até 12 palavras: cor, modelo, estampa e estilo. Só a descrição.',{images:[await paraIA(p)]});
+      p.desc=r.text.trim();await col.doc(p.id).update({desc:p.desc});
+    }
+    const lista=l.map((p,n)=>`${n}: ${p.tipo}, ${nomeDe(p)}, ${p.desc||''}, usada ${p.usos||0}x`).join('\n');
+    const fixa=l.findIndex(p=>p.id===ancora);
+    const r=await ia.json(`Você é consultora de moda. Monte um look para ${oc}, clima de ${clima}, só com estas peças. Use uma peça única, ou uma parte de cima com uma de baixo; calçado, bolsa e sobreposição (blazer, casaco, por cima da roupa) se fizer sentido.${fixa<0?'':' Inclua obrigatoriamente a peça '+fixa+'.'} Varie em relação a: ${escolhidas().map(p=>l.indexOf(p))}. Responda só JSON {"pecas":[números],"porque":"uma frase curta"}.\n${lista}`,{cache:false});
+    const m={};for(const n of r.pecas){const p=l[n];if(p)m[p.tipo]=p.id}
+    if(fixa>=0)m[l[fixa].tipo]=ancora;
+    if(m['Peça única']){delete m['Parte de cima'];delete m['Parte de baixo']}
+    else if(!(m['Parte de cima']&&m['Parte de baixo']))throw 0;
+    sel=m;alt=diferente([chave(m)]);desenha();msg(String(r.porque)+ajuste());
+  }catch(e){semIA();$('msg').textContent+=' (A IA não respondeu, então foi sorteio.)'}
+  $('go').disabled=false;
+};
+$('salvar').onclick=()=>{const p=escolhidas().map(p=>p.id);if(!cl||!p.length)return msg('Monte um look primeiro.');cl.doc('l'+Date.now()).set({pecas:p}).then(()=>msg('Look salvo.')).catch(falha)};
+$('usei').onclick=async()=>{
+  const l=escolhidas();if(!l.length)return msg('Monte um look primeiro.');
+  $('usei').disabled=true;
+  try{for(const p of l)await col.doc(p.id).update({usos:(p.usos||0)+1});msg('Uso registrado.')}catch(e){falha()}
+  $('usei').disabled=false;
+};
+
+async function menor(file,corta=$('recortar').checked){
+  const b=await createImageBitmap(file),k=Math.min(1,700/Math.max(b.width,b.height)),c=h('canvas');
+  const w=c.width=Math.round(b.width*k),H=c.height=Math.round(b.height*k),g=c.getContext('2d');g.drawImage(b,0,0,w,H);
+  const d=g.getImageData(0,0,w,H),a=d.data;
+  if(corta){
+    const fundo=[a[0],a[1],a[2]],visto=new Uint8Array(w*H),fila=[];let n=0;
+    for(let x=0;x<w;x++)fila.push(x,(H-1)*w+x);
+    for(let y=0;y<H;y++)fila.push(y*w,y*w+w-1);
+    while(fila.length){
+      const p=fila.pop();if(visto[p])continue;visto[p]=1;const i=p*4;
+      if(Math.abs(a[i]-fundo[0])+Math.abs(a[i+1]-fundo[1])+Math.abs(a[i+2]-fundo[2])>70)continue;
+      a[i+3]=0;n++;const x=p%w;
+      if(x)fila.push(p-1);if(x<w-1)fila.push(p+1);if(p>=w)fila.push(p-w);if(p<w*(H-1))fila.push(p+w);
+    }
+    if(n<w*H*.95)g.putImageData(d,0,0);
+  }
+  const px=g.getImageData(0,0,w,H).data;let x0=w,y0=H,x1=0,y1=0;
+  for(let y=0;y<H;y++)for(let x=0;x<w;x++)if(px[(y*w+x)*4+3]>20){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  let s=c;
+  if(x1>x0&&y1>y0){s=h('canvas',{width:x1-x0+1,height:y1-y0+1});s.getContext('2d').drawImage(c,-x0,-y0)}
+  return new Promise(r=>s.toBlob(r,'image/png'));
+}
+let editado=false;
+const previa=()=>{if(!editado)$('padrao').value=padronizar($('nome').value,$('tipo').value,$('estilo').value,marcadas($('uso')))};
+$('padrao').oninput=()=>editado=!!$('padrao').value;
+$('nome').oninput=$('tipo').onchange=$('estilo').onchange=$('uso').onchange=previa;
+$('add').onclick=async()=>{
+  const f=$('foto').files[0],v=marcadas($('uso'));
+  if(!f)return msg('Escolha uma foto.');
+  if(!v.length)return msg('Marque pelo menos uma ocasião.');
+  $('add').disabled=true;msg('Salvando…');
+  try{
+    const nome=$('nome').value.trim(),estilo=$('estilo').value;previa();
+    const up=await assets.upload(await menor(f));
+    await col.doc('p'+Date.now()).set({foto:up.id,nome,rawCaption:nome,standardizedCaption:$('padrao').value.trim(),tipo:$('tipo').value,estilo,para:v,capsula:estilo===ESTILOS[0]||/\bbasic\b/i.test(nome),usos:0});
+    $('foto').value=$('nome').value=$('padrao').value='';editado=false;caixas($('uso'),[]);msg('Peça salva.');
+  }catch(e){msg('Não consegui salvar. Tente outra foto.')}
+  $('add').disabled=false;
+};
+opcoes($('tipo'),TIPOS,'Parte de cima');opcoes($('estilo'),ESTILOS,'');caixas($('uso'),[]);aba('ver');desenha();
+$('capsula').onchange=desenha;
+try{$('usarIA').checked=localStorage.getItem('ia')==='sim'}catch(e){}
+$('usarIA').onchange=()=>{try{localStorage.setItem('ia',$('usarIA').checked?'sim':'nao')}catch(e){}};
+(async()=>{
+  try{
+    const [db,u,a]=await Promise.all(['db','user','assets'].map(n=>claude.use(n)));
+    if(!db||!u||!a)throw 0;
+    assets=a;const base='data/users/'+await u.id();
+    col=db.collection(base);cl=db.collection(base+'/lists/looks');
+    const erro=()=>$('st').textContent='Não consegui carregar o armário.';
+    col.onSnapshot(s=>{itens=s.docs.map(d=>({...d.data(),id:d.id})).filter(p=>p.foto).map(p=>p.tipo==='Casaco'?{...p,tipo:'Sobreposição'}:p);$('st').textContent=itens.length+' peça(s) no armário.';$('add').disabled=false;desenha()},erro);
+    cl.onSnapshot(s=>{looks=s.docs.map(d=>({...d.data(),id:d.id}));desenha()},erro);
+  }catch(e){$('st').textContent='Abra o app logada no Claude para salvar peças.'}
+})();
+claude.use('sample').then(x=>ia=x).catch(()=>{});
+</script></body></html>
