@@ -1,0 +1,52 @@
+// Acesso às peças, aos looks e às fotos, dentro do Claude ou só neste navegador.
+import { ACERVO_INICIAL } from './acervo-inicial.js';
+import { TIPO } from './constantes.js';
+import { criarPlataformaLocal } from './plataforma-local.js';
+
+export const SO_NESTE_NAVEGADOR = !window.claude;
+const plataforma = window.claude ?? criarPlataformaLocal();
+
+let pecas;
+let looks;
+let usos;
+let fotos;
+
+const lerDocumentos = resultado => resultado.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+
+// Cadastros antigos usavam o tipo "Casaco".
+const migrarTipo = peca => (peca.tipo === 'Casaco' ? { ...peca, tipo: TIPO.SOBREPOSICAO } : peca);
+
+export async function conectar({ aoMudarPecas, aoMudarLooks, aoMudarHistorico, aoFalhar }) {
+  const [banco, usuario, arquivos] = await Promise.all(
+    ['db', 'user', 'assets'].map(nome => plataforma.use(nome)),
+  );
+  if (!banco || !usuario || !arquivos) throw new Error('Armazenamento indisponível');
+
+  const caminho = `data/users/${await usuario.id()}`;
+  if (SO_NESTE_NAVEGADOR) await banco.semear(caminho, ACERVO_INICIAL);
+  fotos = arquivos;
+  pecas = banco.collection(caminho);
+  looks = banco.collection(`${caminho}/lists/looks`);
+  usos = banco.collection(`${caminho}/lists/usos`);
+  pecas.onSnapshot(r => aoMudarPecas(lerDocumentos(r).filter(p => p.foto).map(migrarTipo)), aoFalhar);
+  looks.onSnapshot(r => aoMudarLooks(lerDocumentos(r)), aoFalhar);
+  // Sem o histórico o app continua funcionando, por isso a falha é ignorada.
+  usos.onSnapshot(r => aoMudarHistorico(lerDocumentos(r)), () => {});
+}
+
+export const obterIA = () => plataforma.use('sample');
+
+export const criarPeca = dados => pecas.doc(`p${Date.now()}`).set(dados);
+export const atualizarPeca = (id, mudancas) => pecas.doc(id).update(mudancas);
+export const removerPeca = id => pecas.doc(id).delete();
+
+export const looksDisponiveis = () => Boolean(looks);
+export const criarLook = idsDasPecas => looks.doc(`l${Date.now()}`).set({ pecas: idsDasPecas });
+export const removerLook = id => looks.doc(id).delete();
+
+export const registrarUsoDoLook = (chave, vezes) => usos
+  .doc(chave.replaceAll('|', '_'))
+  .set({ chave, vezes, ultimoUso: Date.now() });
+
+export const enviarFoto = async blob => (await fotos.upload(blob)).id;
+export const removerFoto = async id => fotos.delete?.(id);

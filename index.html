@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Provador virtual</title>
+<meta name="claude:search" content="Um armário digital: cadastre roupas com foto e receba um look principal e uma alternativa por ocasião e clima. Espelho em arco, pensado para celular.">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<main>
+<h1>Provador virtual</h1>
+<nav id="nav"></nav>
+<p id="msg" role="status"></p>
+<div id="ver">
+ <div class="chips" id="ocs"></div><div class="chips" id="climas"></div>
+ <label class="c"><input type="checkbox" role="switch" id="capsula">Só cápsula (Basic)</label>
+ <label class="c"><input type="checkbox" role="switch" id="usarIA">Usar IA (opcional)</label>
+ <button class="p w" id="go">O que vestir?</button>
+ <div class="arco" id="tela"></div>
+ <div class="row"><button id="salvar">Salvar look</button><button id="usei">Usei hoje</button></div>
+ <div id="altBox" hidden><h2>Alternativa rápida</h2><div class="mini" id="alt"></div></div>
+ <h2>Looks salvos</h2><div id="looks"></div>
+</div>
+<div id="armario" hidden><div class="chips" id="filtros"></div><div id="lista"></div></div>
+<div id="novo" hidden>
+ <label>Foto<input type="file" id="foto" accept="image/*"></label>
+ <label class="c"><input type="checkbox" id="recortar">Tentar apagar o fundo</label>
+ <label>Legenda<input id="nome" maxlength="50" placeholder="Ex.: calça basic preta"></label>
+ <label>Legenda padronizada (pode editar)<input id="padrao" maxlength="60"></label>
+ <label>Tipo<select id="tipo"></select></label>
+ <label>Estilo<select id="estilo"><option value="">Sem estilo</option></select></label>
+ <div id="uso"></div>
+ <button class="p w" id="add" disabled>Salvar peça</button>
+</div>
+<p id="st">Carregando seu armário…</p>
+<dialog id="dlg"></dialog>
+</main>
+<script type="module" src="js/app.js"></script></body>
+</html>

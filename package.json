@@ -1,0 +1,8 @@
+{
+  "name": "provador-virtual",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test testes/combinacao.test.js testes/acervo.test.js testes/formulas.test.js"
+  }
+}
