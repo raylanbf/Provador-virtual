@@ -16,7 +16,6 @@ As peças, os looks e o histórico ficam guardados no navegador (IndexedDB). As 
 
 - `js/combinacao.js`: regras que montam e pontuam os looks
 - `js/formulas.js`: nomes de look e uso do histórico
-- `js/proporcao.js`: escala de corpo das peças no look
 - `js/telas/`: uma tela por arquivo
 - `js/armazenamento.js` e `js/plataforma-local.js`: gravação dos dados
 

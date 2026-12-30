@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test testes/combinacao.test.js testes/acervo.test.js testes/formulas.test.js testes/proporcao.test.js"
+    "test": "node --test testes/combinacao.test.js testes/acervo.test.js testes/formulas.test.js"
   }
 }

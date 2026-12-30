@@ -99,12 +99,3 @@ export async function converterParaIA(imagem) {
   contexto.drawImage(imagem, 0, 0, canvas.width, canvas.height);
   return paraBlob(canvas, 'image/jpeg', 0.8);
 }
-
-/** Lê os pixels de uma imagem já carregada, em tamanho reduzido. */
-export function lerPixels(imagem, largura = 200) {
-  const altura = Math.max(1, Math.round((largura * imagem.naturalHeight) / imagem.naturalWidth));
-  const canvas = criar('canvas', { width: largura, height: altura });
-  const contexto = canvas.getContext('2d');
-  contexto.drawImage(imagem, 0, 0, largura, altura);
-  return contexto.getImageData(0, 0, largura, altura);
-}
