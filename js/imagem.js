@@ -2,6 +2,7 @@ import { criar } from './dom.js';
 
 const LADO_MAXIMO = 700;
 const LADO_MAXIMO_IA = 512;
+const LADO_DO_PERFIL = 240;
 const TOLERANCIA_DO_FUNDO = 70;
 const LIMITE_APAGADO = 0.95;
 const ALFA_VISIVEL = 20;
@@ -98,4 +99,17 @@ export async function converterParaIA(imagem) {
   contexto.fillRect(0, 0, canvas.width, canvas.height);
   contexto.drawImage(imagem, 0, 0, canvas.width, canvas.height);
   return paraBlob(canvas, 'image/jpeg', 0.8);
+}
+
+/** Recorta o centro da foto em um quadrado pequeno e devolve como data URL. */
+export async function prepararFotoDePerfil(arquivo) {
+  const foto = await createImageBitmap(arquivo);
+  const lado = Math.min(foto.width, foto.height);
+  const canvas = criar('canvas', { width: LADO_DO_PERFIL, height: LADO_DO_PERFIL });
+  const contexto = canvas.getContext('2d');
+  contexto.fillStyle = '#fff';
+  contexto.fillRect(0, 0, LADO_DO_PERFIL, LADO_DO_PERFIL);
+  contexto.drawImage(foto, (foto.width - lado) / 2, (foto.height - lado) / 2, lado, lado,
+    0, 0, LADO_DO_PERFIL, LADO_DO_PERFIL);
+  return canvas.toDataURL('image/jpeg', 0.85);
 }

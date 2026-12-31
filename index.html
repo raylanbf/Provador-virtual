@@ -10,6 +10,7 @@
 </head>
 <body>
 <svg hidden>
+<symbol id="i-avatar" viewBox="0 0 40 40"><g stroke="none"><circle cx="20" cy="20" r="20" fill="#e9e0d6"/><path d="M10 27V17a10 10 0 0 1 20 0v10z" fill="#6b4632"/><path d="M8 40c0-8 5-11 12-11s12 3 12 11z" fill="#fff"/><path d="M17 24h6v6a3 3 0 0 1-6 0z" fill="#e3b596"/><ellipse cx="20" cy="19" rx="6" ry="7" fill="#f0c8ab"/><path d="M13.5 18c0-9 13-9 13 0-4 0-6-1.5-7.5-4-1 2.5-3 4-5.5 4z" fill="#6b4632"/></g></symbol>
 <symbol id="i-esquerda" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
 <symbol id="i-direita" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 <symbol id="i-cadeado" viewBox="0 0 24 24"><path d="M8 10V7a4 4 0 0 1 8 0v3"/><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/></symbol>
@@ -25,7 +26,7 @@
 </svg>
 <main>
 <header class="topo">
- <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#e9e0d6"/><path d="M10 27V17a10 10 0 0 1 20 0v10z" fill="#6b4632"/><path d="M8 40c0-8 5-11 12-11s12 3 12 11z" fill="#fff"/><path d="M17 24h6v6a3 3 0 0 1-6 0z" fill="#e3b596"/><ellipse cx="20" cy="19" rx="6" ry="7" fill="#f0c8ab"/><path d="M13.5 18c0-9 13-9 13 0-4 0-6-1.5-7.5-4-1 2.5-3 4-5.5 4z" fill="#6b4632"/></svg>
+ <button type="button" id="abrirPerfil" class="avatar" aria-label="Perfil e configurações"></button>
  <h1>Meu provador</h1>
  <button type="button" id="abrirConfig" class="redondo" aria-label="Configurações"><svg aria-hidden="true"><use href="#i-config"/></svg></button>
  <button type="button" id="abrirBusca" class="redondo" aria-label="Buscar no armário"><svg aria-hidden="true"><use href="#i-busca"/></svg></button>
@@ -34,7 +35,10 @@
 <p id="msg" role="status"></p>
 <div id="ver">
  <div class="provador">
-  <div id="tela"></div>
+  <div>
+   <div id="formatos" role="group" aria-label="Formato do look"></div>
+   <div id="tela"></div>
+  </div>
   <div class="acoes">
   <button type="button" id="travar"><span class="circulo"><svg aria-hidden="true"><use href="#i-aberto"/></svg></span><span>Travar Look</span></button>
   <button type="button" id="go"><span class="circulo"><svg aria-hidden="true"><use href="#i-trocar"/></svg></span><span>Trocar Tudo</span></button>
@@ -64,8 +68,22 @@
 </div>
 <p id="st">Carregando seu armário…</p>
 <dialog id="dlg"></dialog>
-<dialog id="config">
- <h2>Configurações</h2>
+<dialog id="config" aria-labelledby="tituloConfig">
+ <h2 id="tituloConfig">Configurações</h2>
+ <div class="perfil">
+  <span class="avatar"></span>
+  <div>
+   <button type="button" id="trocarFotoDePerfil">Trocar foto de perfil</button>
+   <button type="button" id="removerFotoDePerfil" hidden>Remover foto</button>
+   <input type="file" id="fotoDePerfil" accept="image/*" aria-label="Foto de perfil" hidden>
+  </div>
+ </div>
+ <p id="avisoDoPerfil" role="status"></p>
+ <h3>Manutenção rápida</h3>
+ <button type="button" class="atalho" id="irParaCadastro">Adicionar peça<svg aria-hidden="true"><use href="#i-direita"/></svg></button>
+ <button type="button" class="atalho" id="irParaArmario">Editar ou remover peças<svg aria-hidden="true"><use href="#i-direita"/></svg></button>
+ <button type="button" class="atalho" id="irParaSalvos">Looks salvos<svg aria-hidden="true"><use href="#i-direita"/></svg></button>
+ <h3>Preferências</h3>
  <label class="c"><input type="checkbox" role="switch" id="capsula">Só cápsula (Basic)</label>
  <label class="c"><input type="checkbox" role="switch" id="usarIA">Usar IA (opcional)</label>
  <button type="button" class="p w" id="fecharConfig">Fechar</button>

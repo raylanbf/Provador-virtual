@@ -4,7 +4,9 @@ import {
 import {
   chaveDaCombinacao, pecasDaCombinacao, serveParaOcasiao, sugerirAjuste, sugerirAlternativa, sugerirLook,
 } from '../combinacao.js';
-import { CLIMAS, FILTROS_DE_OCASIAO, TIPO, TIPOS } from '../constantes.js';
+import {
+  CLIMAS, FILTROS_DE_OCASIAO, FILTROS_DE_PECA_UNICA, FORMATOS, PAR, PECA_UNICA, TIPO, TIPOS,
+} from '../constantes.js';
 import { sugerirComIA } from '../consultora-ia.js';
 import {
   $, avisarFalhaAoSalvar, criar, criarBotao, criarBotaoDeIcone, criarFoto, criarIcone, criarNome,
@@ -29,23 +31,66 @@ const contextoAtual = () => ({
   soCapsula: $('capsula').checked,
 });
 
-function criarPilula(texto, campo) {
-  const ativa = estado[campo] === texto;
-  const pilula = criarBotao(texto, () => {
-    estado[campo] = texto;
-    atualizarTela();
-  }, ativa);
+const outroFormato = formato => (formato === PAR ? PECA_UNICA : PAR);
+
+/** Peças que podem entrar em um look do formato: as do outro formato ficam de fora. */
+const pecasDoFormato = (itens, formato) =>
+  itens.filter(peca => !FORMATOS[outroFormato(formato)].includes(peca.tipo));
+
+const temPecaParaFormato = (formato, contexto) => FORMATOS[formato].every(tipo =>
+  contexto.itens.some(peca => peca.tipo === tipo && serveParaOcasiao(peca, contexto)));
+
+const formatoTravado = () => pecasSelecionadas().some(peca =>
+  estado.travadas.includes(peca.id) && FORMATOS[estado.formato].includes(peca.tipo));
+
+/** Monta um look no formato pedido e deixa o anterior à mão em "Alternativa rápida". */
+function mudarFormato(formato) {
+  if (formato === estado.formato) return;
+  if (formatoTravado()) {
+    mostrarMensagem('Destrave a roupa atual para mudar o formato do look.');
+    return;
+  }
+  if (!temPecaParaFormato(formato, contextoAtual())) {
+    mostrarMensagem(`Faltam peças para "${formato}" neste filtro.`);
+    return;
+  }
+  const anterior = estado.selecao;
+  estado.formato = formato;
+  sugerirPorRegras();
+  if (Object.keys(anterior).length) definirLook(estado.selecao, anterior);
+}
+
+function escolherOcasiao(ocasiao) {
+  const mudou = ocasiao !== estado.ocasiao;
+  estado.ocasiao = ocasiao;
+  atualizarTela();
+  if (!mudou || formatoTravado()) return;
+  const formato = FILTROS_DE_PECA_UNICA.includes(ocasiao) ? PECA_UNICA : PAR;
+  if (temPecaParaFormato(formato, contextoAtual())) mudarFormato(formato);
+}
+
+function escolherClima(clima) {
+  estado.clima = clima;
+  atualizarTela();
+}
+
+function criarPilula(texto, ativa, aoEscolher) {
+  const pilula = criarBotao(texto, () => aoEscolher(texto), ativa);
   pilula.setAttribute('aria-pressed', ativa);
   return pilula;
 }
 
+const criarPilulaDeOcasiao = nome => criarPilula(nome, nome === estado.ocasiao, escolherOcasiao);
+
 function desenharFiltros() {
   const [trabalho, casual, noite, fimDeSemana, ...outras] = Object.keys(FILTROS_DE_OCASIAO);
   $('filtrosDoLook').replaceChildren(
-    ...[trabalho, casual, noite, fimDeSemana].map(nome => criarPilula(nome, 'ocasiao')),
-    ...CLIMAS.map(nome => criarPilula(nome, 'clima')),
-    ...outras.map(nome => criarPilula(nome, 'ocasiao')),
+    ...[trabalho, casual, noite, fimDeSemana].map(criarPilulaDeOcasiao),
+    ...CLIMAS.map(nome => criarPilula(nome, nome === estado.clima, escolherClima)),
+    ...outras.map(criarPilulaDeOcasiao),
   );
+  $('formatos').replaceChildren(...Object.keys(FORMATOS).map(nome =>
+    criarPilula(nome, nome === estado.formato, mudarFormato)));
 }
 
 /** Passa para a peça anterior ou seguinte do tipo; os opcionais incluem a posição "sem peça". */
@@ -101,12 +146,14 @@ function criarCartao(tipo, classe, textoVazio) {
 }
 
 function desenharLook() {
-  const temPecaUnica = Boolean(estado.selecao[TIPO.UNICA]);
+  const usaPecaUnica = estado.formato === PECA_UNICA;
+  const roupas = usaPecaUnica
+    ? [criarCartao(TIPO.UNICA, 'unica', 'Use as setas')]
+    : [criarCartao(TIPO.CIMA, 'cima', 'Use as setas'), criarCartao(TIPO.BAIXO, 'baixo', 'Use as setas')];
+  $('tela').className = usaPecaUnica ? 'com-unica' : '';
   $('tela').replaceChildren(
-    criarCartao(TIPO.CIMA, 'cima', temPecaUnica ? 'O look usa uma peça única' : 'Use as setas'),
+    ...roupas,
     criarCartao(TIPO.SOBREPOSICAO, 'sobreposicao', 'Sem peça'),
-    // Vestido e macacão ocupam o cartão alto.
-    criarCartao(temPecaUnica ? TIPO.UNICA : TIPO.BAIXO, 'baixo', 'Use as setas'),
     criar('section', { className: 'cartao acessorios' },
       criar('h2', { textContent: 'Calçado e bolsa' }),
       criar('div', { className: 'par' },
@@ -161,6 +208,7 @@ export function desenharTelaProvador() {
 
 function sugerirPorRegras() {
   const contexto = contextoAtual();
+  contexto.itens = pecasDoFormato(contexto.itens, estado.formato);
   const { look = {}, alternativa = {}, nome, motivos, repetido, erro } = sugerirLook(contexto, estado.selecao);
   if (erro && estado.travadas.length) {
     mostrarMensagem('Nada combina com as peças travadas neste filtro. Destrave alguma e tente de novo.');
@@ -182,6 +230,7 @@ async function sugerirPelaIA(pecas) {
   try {
     const { look, motivo } = await sugerirComIA(ia, pecas, contextoAtual(), pecasSelecionadas());
     const contexto = contextoAtual();
+    contexto.itens = pecasDoFormato(contexto.itens, estado.formato);
     definirLook(look, sugerirAlternativa(contexto, look));
     mostrarMensagem(motivo + sugerirAjuste(contexto, look));
   } catch {
@@ -197,7 +246,7 @@ function aoTrocarTudo() {
     return undefined;
   }
   const contexto = contextoAtual();
-  const pecas = estado.itens.filter(p => serveParaOcasiao(p, contexto) || estado.travadas.includes(p.id));
+  const pecas = pecasDoFormato(estado.itens, estado.formato).filter(p => serveParaOcasiao(p, contexto) || estado.travadas.includes(p.id));
   if ($('usarIA').checked && ia && pecas.length) return sugerirPelaIA(pecas);
   return sugerirPorRegras();
 }

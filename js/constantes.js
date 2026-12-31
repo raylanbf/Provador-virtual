@@ -24,6 +24,16 @@ export const FILTROS_DE_OCASIAO = {
   Academia: ['Academia'],
 };
 
+// Formato do look: par de cima e baixo, ou vestido/macacão.
+export const PAR = 'Duas peças';
+export const PECA_UNICA = 'Peça única';
+export const FORMATOS = {
+  [PAR]: [TIPO.CIMA, TIPO.BAIXO],
+  [PECA_UNICA]: [TIPO.UNICA],
+};
+// Filtros que já abrem em peça única; os outros abrem em duas peças.
+export const FILTROS_DE_PECA_UNICA = ['Noite'];
+
 export const CALOR = 'Calor';
 export const FRIO = 'Frio';
 export const CLIMAS = [FRIO, CALOR];

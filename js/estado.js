@@ -1,5 +1,5 @@
 // Estado único da aplicação. Depois de alterá-lo, chame atualizarTela().
-import { CALOR, FILTRO_TODOS, TIPO } from './constantes.js';
+import { CALOR, FILTRO_TODOS, FORMATOS, PAR, TIPO } from './constantes.js';
 import { pecasDaCombinacao } from './combinacao.js';
 
 export const estado = {
@@ -10,6 +10,7 @@ export const estado = {
   alternativa: {},
   travadas: [],
   ocasiao: 'Trabalho',
+  formato: PAR,
   clima: CALOR,
   filtro: FILTRO_TODOS,
   busca: '',
@@ -24,6 +25,8 @@ export const pecasSelecionadas = () => pecasDaCombinacao(estado.itens, estado.se
 /** Troca o look e solta o cadeado das peças que saíram dele. */
 export function definirLook(selecao, alternativa = estado.alternativa) {
   const ids = Object.values(selecao);
+  const formato = Object.keys(FORMATOS).find(nome => FORMATOS[nome].some(tipo => selecao[tipo]));
+  if (formato) estado.formato = formato;
   estado.selecao = selecao;
   estado.alternativa = alternativa;
   estado.travadas = estado.travadas.filter(id => ids.includes(id));

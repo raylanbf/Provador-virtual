@@ -5,12 +5,11 @@ import { $ } from './dom.js';
 import { aoAtualizar, atualizarTela, estado } from './estado.js';
 import { desenharTelaArmario, iniciarTelaArmario, mostrarBusca } from './telas/armario.js';
 import { iniciarTelaCadastro, liberarCadastro } from './telas/cadastro.js';
+import { iniciarConfig } from './telas/config.js';
 import { desenharTelaProvador, iniciarTelaProvador } from './telas/provador.js';
 import { desenharTelaSalvos } from './telas/salvos.js';
 
 function iniciarTopo() {
-  $('abrirConfig').onclick = () => $('config').showModal();
-  $('fecharConfig').onclick = () => $('config').close();
   $('abrirBusca').onclick = () => {
     const abrir = $('busca').hidden;
     abrirAba('armario');
@@ -50,6 +49,7 @@ aoAtualizar(desenharTelaProvador);
 aoAtualizar(desenharTelaArmario);
 aoAtualizar(desenharTelaSalvos);
 iniciarTopo();
+iniciarConfig();
 iniciarTelaProvador();
 iniciarTelaArmario();
 iniciarTelaCadastro();
