@@ -8,8 +8,8 @@ import {
 import { atualizarTela, definirLook, estado } from '../estado.js';
 import { nomeDaPeca } from '../pecas.js';
 import {
-  CORES_DE_TRABALHO, DIAS, alternarRemoto, basesDaSemana, coresDoDia, diaDeTrabalho,
-  ehFimDeSemana, ehRemoto, opcoesDeTrabalho,
+  CORES_DE_TRABALHO, DIAS, alternarRemoto, basesDaSemana, coresDaData, descreverDia, diaDeTrabalho,
+  ehRemoto, escolherCorDaData, opcoesDeTrabalho,
 } from '../trabalho.js';
 import { abrirEditorDeCores } from './cores-da-semana.js';
 import { criarMiniatura } from './lightbox.js';
@@ -22,15 +22,15 @@ function acompanharData() {
   const hoje = new Date();
   if (dataMostrada === hoje.toDateString()) return;
   dataMostrada = hoje.toDateString();
-  Object.assign(estado.trabalho, { dia: diaDeTrabalho(hoje), cor: null, pecaId: null });
+  Object.assign(estado.trabalho, { dia: diaDeTrabalho(hoje), pecaId: null });
 }
 
 /** Tudo o que a tela mostra, calculado a partir do estado. */
 function sugestaoAtual() {
-  const { dia, cor, pecaId, indiceDaBase, usaVestido } = estado.trabalho;
+  const { dia, pecaId, indiceDaBase, usaVestido } = estado.trabalho;
   const bases = basesDaSemana(estado.itens, estado.ajustesDeTrabalho);
   const base = usaVestido ? undefined : bases[indiceDaBase] ?? bases[0];
-  const cores = cor ? [cor] : coresDoDia(estado.ajustesDeTrabalho, dia);
+  const { cores } = coresDaData(estado.ajustesDeTrabalho, dia, new Date());
   const opcoes = opcoesDeTrabalho({
     itens: estado.itens,
     soCapsula: $('capsula').checked,
@@ -45,6 +45,8 @@ function mudar(mudancas) {
   Object.assign(estado.trabalho, mudancas);
   atualizarTela();
 }
+
+export const mostrarDia = dia => mudar({ dia, pecaId: null });
 
 /** Mostra a mudança na hora e desfaz se a gravação falhar. */
 async function mudarAjustes(mudancas) {
@@ -65,24 +67,30 @@ function desenharDias(hoje) {
   $('diasDeTrabalho').replaceChildren(...Object.entries(DIAS).map(([chave, nome]) => {
     const dia = Number(chave);
     const pilula = criarPilula(nome.slice(0, 3), dia === estado.trabalho.dia,
-      () => mudar({ dia, cor: null, pecaId: null }));
+      () => mostrarDia(dia));
     pilula.setAttribute('aria-label', nome);
     return pilula;
   }));
   const { dia } = estado.trabalho;
-  let quando = DIAS[dia];
-  if (ehFimDeSemana(hoje)) quando = `Hoje não tem trabalho. Já deixei pronta: ${DIAS[dia].toLowerCase()}`;
-  else if (dia === hoje.getDay()) quando = `Hoje é ${DIAS[dia].toLowerCase()}`;
-  $('resumoDoDia').textContent =
-    `${quando}. Cores do dia: ${coresDoDia(estado.ajustesDeTrabalho, dia).map(rotuloDaCor).join(', ')}.`;
+  const { cores, escolhida } = coresDaData(estado.ajustesDeTrabalho, dia, hoje);
+  $('resumoDoDia').textContent = `${descreverDia(dia, hoje)}. ${escolhida ? 'Cor escolhida' : 'Cores do dia'}: ${
+    cores.map(rotuloDaCor).join(', ')}.`;
 }
 
-function desenharCores() {
-  $('coresDeAgora').replaceChildren(
-    criarPilula('Cor do dia', !estado.trabalho.cor, () => mudar({ cor: null, pecaId: null })),
-    ...CORES_DE_TRABALHO.map(cor =>
-      criarPilulaDeCor(cor, cor === estado.trabalho.cor, () => mudar({ cor, pecaId: null }))),
-  );
+/** Botões para trocar a cor só naquela data, sem mexer nas cores padrão do dia. */
+export function criarPilulasDaData(dia, hoje, aoEscolher = () => {}) {
+  const { escolhida } = coresDaData(estado.ajustesDeTrabalho, dia, hoje);
+  const escolher = cor => {
+    aoEscolher();
+    mostrarMensagem('');
+    estado.trabalho.pecaId = null;
+    mudarAjustes({ coresPorData: escolherCorDaData(estado.ajustesDeTrabalho, dia, hoje, cor) })
+      .catch(avisarFalhaAoSalvar);
+  };
+  return [
+    criarPilula('Cor do dia', !escolhida, () => escolher(null)),
+    ...CORES_DE_TRABALHO.map(cor => criarPilulaDeCor(cor, cor === escolhida, escolher)),
+  ];
 }
 
 function criarSeta(passo, { opcoes, indice }) {
@@ -147,7 +155,7 @@ export function desenharTelaTrabalho() {
   $('diaRemoto').hidden = !remoto;
   $('diaPresencial').hidden = remoto;
   if (remoto) return;
-  desenharCores();
+  $('coresDeAgora').replaceChildren(...criarPilulasDaData(estado.trabalho.dia, hoje));
   desenharSugestao(sugestaoAtual());
 }
 

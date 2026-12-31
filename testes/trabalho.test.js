@@ -5,8 +5,8 @@ import { ACERVO_INICIAL } from '../js/acervo-inicial.js';
 import { TIPO } from '../js/constantes.js';
 import { planejarFusao } from '../js/fusao.js';
 import {
-  CORES_DE_TRABALHO, CORES_PADRAO, DIAS, LIVRE, alternarRemoto, basesDaSemana, coresDoDia, dataDoDia,
-  diaDeTrabalho, ehRemoto, opcoesDeTrabalho,
+  CORES_DE_TRABALHO, CORES_PADRAO, DIAS, LIVRE, alternarRemoto, basesDaSemana, coresDaData, coresDoDia, dataDoDia,
+  descreverDia, diaDeTrabalho, ehRemoto, escolherCorDaData, opcoesDeTrabalho,
 } from '../js/trabalho.js';
 
 const quarta = new Date(2026, 11, 30);
@@ -77,6 +77,20 @@ test('cor editada substitui a padrão só naquele dia', () => {
   const ajustes = { cores: { 1: ['rosa'] } };
   assert.deepEqual(coresDoDia(ajustes, 1), ['rosa']);
   assert.deepEqual(coresDoDia(ajustes, 2), CORES_PADRAO[2]);
+});
+
+test('a cor escolhida vale só para a data e não muda a padrão', () => {
+  const ajustes = { coresPorData: escolherCorDaData({ coresPorData: { '2026-12-01': 'azul' } }, 3, quarta, 'rosa') };
+  assert.deepEqual(ajustes.coresPorData, { '2026-12-30': 'rosa' });
+  assert.deepEqual(coresDaData(ajustes, 3, quarta).cores, ['rosa']);
+  assert.deepEqual(coresDaData(ajustes, 3, new Date(2027, 0, 6)).cores, CORES_PADRAO[3]);
+  assert.deepEqual(escolherCorDaData(ajustes, 3, quarta, null), {});
+});
+
+test('descreve o dia de hoje, outro dia e o fim de semana', () => {
+  assert.equal(descreverDia(3, quarta), 'Hoje é quarta');
+  assert.equal(descreverDia(4, quarta), 'Quinta');
+  assert.equal(descreverDia(1, sabado), 'Sem trabalho hoje. Próxima segunda');
 });
 
 test('os ajustes chegam a um armário compartilhado antigo, sem apagar os de lá', () => {

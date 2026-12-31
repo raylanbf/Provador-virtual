@@ -39,6 +39,28 @@ export function dataDoDia(dia, hoje) {
 
 export const coresDoDia = (ajustes, dia) => ajustes?.cores?.[dia] ?? CORES_PADRAO[dia];
 
+/** Texto do dia para o título; no fim de semana, avisa que já mostra a segunda. */
+export function descreverDia(dia, hoje) {
+  const nome = DIAS[dia].toLowerCase();
+  if (ehFimDeSemana(hoje)) return `Sem trabalho hoje. Próxima ${nome}`;
+  return dia === hoje.getDay() ? `Hoje é ${nome}` : DIAS[dia];
+}
+
+/** Cores que valem na data: a escolhida só para ela ou, sem escolha, as padrão do dia. */
+export function coresDaData(ajustes, dia, hoje) {
+  const escolhida = ajustes?.coresPorData?.[dataDoDia(dia, hoje)] ?? null;
+  return { escolhida, cores: escolhida ? [escolhida] : coresDoDia(ajustes, dia) };
+}
+
+/** Escolhe a cor só daquela data (nula volta à padrão) e esquece as datas que já passaram. */
+export function escolherCorDaData(ajustes, dia, hoje, cor) {
+  const data = dataDoDia(dia, hoje);
+  const inicioDaSemana = dataDoDia(1, hoje);
+  const outras = Object.entries(ajustes?.coresPorData ?? {})
+    .filter(([outra]) => outra !== data && outra >= inicioDaSemana);
+  return Object.fromEntries(cor ? [...outras, [data, cor]] : outras);
+}
+
 export const ehRemoto = (ajustes, dia, hoje) =>
   Boolean(ajustes?.remotos?.includes(dataDoDia(dia, hoje)));
 

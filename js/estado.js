@@ -13,9 +13,9 @@ export const estado = {
   formato: PAR,
   filtro: FILTRO_TODOS,
   busca: '',
-  // Escolhas do momento na tela de trabalho; `cor` nula usa as cores do dia.
-  trabalho: { dia: 1, cor: null, pecaId: null, indiceDaBase: 0, usaVestido: false },
-  // Gravados: { cores, bases, remotos }. Nulo enquanto não carregam.
+  // Escolhas do momento na tela de trabalho.
+  trabalho: { dia: 1, pecaId: null, indiceDaBase: 0, usaVestido: false },
+  // Gravados: { cores, coresPorData, bases, remotos }. Nulo enquanto não carregam.
   ajustesDeTrabalho: null,
 };
 

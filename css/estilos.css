@@ -644,6 +644,39 @@ textarea {
   font-size: .82rem;
 }
 
+/* Dia e cor no topo do provador */
+#corDoDia {
+  margin-bottom: 14px;
+  padding: 12px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  box-shadow: var(--sombra);
+}
+
+#corDoDia h2 {
+  margin: 0;
+  font-weight: 800;
+}
+
+#corDoDia p {
+  margin: 4px 0;
+  font-size: .85rem;
+}
+
+.cores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 10px;
+}
+
+.cores .amostra {
+  width: 20px;
+  height: 20px;
+  vertical-align: -4px;
+}
+
 /* Roupa de trabalho */
 .tituloComAcao {
   display: flex;

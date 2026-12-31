@@ -25,10 +25,14 @@ const ROTULOS = { amarelo: 'amarelo/mostarda' };
 
 export const rotuloDaCor = cor => ROTULOS[cor] ?? cor;
 
-export function criarPilulaDeCor(cor, ativa, aoEscolher) {
-  const pilula = criarPilula(rotuloDaCor(cor), ativa, () => aoEscolher(cor));
+export function criarAmostra(cor) {
   const amostra = criar('span', { className: 'amostra' });
   amostra.style.background = AMOSTRAS[cor];
-  pilula.prepend(amostra);
+  return amostra;
+}
+
+export function criarPilulaDeCor(cor, ativa, aoEscolher) {
+  const pilula = criarPilula(rotuloDaCor(cor), ativa, () => aoEscolher(cor));
+  pilula.prepend(criarAmostra(cor));
   return pilula;
 }
