@@ -4,6 +4,7 @@ import { mostrarBusca } from './telas/armario.js';
 const ABAS = {
   armario: { titulo: 'Armário', icone: 'armario' },
   ver: { titulo: 'Provador', icone: 'cabide' },
+  trabalho: { titulo: 'Trabalho', icone: 'maleta' },
   salvos: { titulo: 'Salvos', icone: 'coracao' },
 };
 // O cadastro não tem aba própria: abre a partir do armário.

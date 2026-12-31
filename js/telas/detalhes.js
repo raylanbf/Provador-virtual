@@ -1,11 +1,12 @@
 import { atualizarPeca, enviarFoto, removerFoto, removerPeca } from '../armazenamento.js';
 import { ESTILO_BASIC, ESTILOS, TIPOS } from '../constantes.js';
 import {
-  $, criar, criarBotao, criarFoto, desenharOcasioes, ocasioesMarcadas, preencherSelect,
+  $, criar, criarBotao, desenharOcasioes, ocasioesMarcadas, preencherSelect,
 } from '../dom.js';
 import { atualizarTela, estado } from '../estado.js';
 import { prepararFoto } from '../imagem.js';
 import { ehBasic, legendaOriginal, nomeDaPeca, ocasioesDaPeca } from '../pecas.js';
+import { criarMiniatura } from './lightbox.js';
 
 const estiloInicial = peca => peca.estilo || (ehBasic(peca) ? ESTILO_BASIC : '');
 
@@ -80,7 +81,7 @@ async function remover(peca, campos, botao) {
 
 export function abrirDetalhes(peca) {
   const campos = criarCampos(peca);
-  const foto = criarFoto(peca);
+  const foto = criarMiniatura(peca);
   foto.style.width = '40%';
   const resumo = `Legenda original: ${legendaOriginal(peca) || '(vazia)'}. Usada ${peca.usos || 0}x.`;
   const botaoSalvar = criarBotao('Salvar', () => salvar(peca, campos, botaoSalvar), true);

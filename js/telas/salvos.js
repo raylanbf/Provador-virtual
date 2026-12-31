@@ -1,7 +1,8 @@
 import { abrirAba } from '../abas.js';
 import { removerLook } from '../armazenamento.js';
-import { $, avisarFalhaAoSalvar, criar, criarBotao, criarFoto } from '../dom.js';
+import { $, avisarFalhaAoSalvar, criar, criarBotao } from '../dom.js';
 import { definirLook, estado } from '../estado.js';
+import { criarMiniatura } from './lightbox.js';
 
 function abrirLook(pecas) {
   definirLook(Object.fromEntries(pecas.map(peca => [peca.tipo, peca.id])), {});
@@ -27,7 +28,7 @@ export function desenharTelaSalvos() {
       .map(id => estado.itens.find(peca => peca.id === id))
       .filter(Boolean);
     return criar('div', { className: 'salvo' },
-      criar('div', { className: 'mini' }, ...pecas.map(criarFoto)),
+      criar('div', { className: 'mini' }, ...pecas.map(peca => criarMiniatura(peca))),
       criar('div', { className: 'row' },
         criarBotao('Abrir', () => abrirLook(pecas), true), criarBotaoApagar(look)));
   }));

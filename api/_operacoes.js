@@ -1,9 +1,9 @@
 // Regras de alteração do armário compartilhado, sem acesso à rede.
-export const COLECOES = ['pecas', 'looks', 'usos'];
+export const COLECOES = ['pecas', 'looks', 'usos', 'ajustes'];
 const ID = /^[a-z0-9][\w.-]{0,299}$/i;
 const LIMITE_DE_OPERACOES = 2000;
 
-export const armarioVazio = () => ({ pecas: {}, looks: {}, usos: {}, removidos: {} });
+export const armarioVazio = () => ({ pecas: {}, looks: {}, usos: {}, ajustes: {}, removidos: {} });
 
 const ehObjeto = valor => typeof valor === 'object' && valor !== null && !Array.isArray(valor);
 
@@ -16,6 +16,7 @@ export const operacoesValidas = operacoes => Array.isArray(operacoes)
     && (op.acao === 'delete' || (['criar', 'set', 'update'].includes(op.acao) && ehObjeto(op.valor))));
 
 function aplicar(armario, { colecao, id, acao, valor }) {
+  armario[colecao] ??= {}; // armários antigos não têm todas as coleções
   const documentos = armario[colecao];
   const existe = Object.hasOwn(documentos, id);
   if (acao === 'delete') {

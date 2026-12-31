@@ -103,10 +103,10 @@ export async function lerArmarioLocal(acervo) {
   const banco = criarBanco();
   const caminho = `data/users/${USUARIO}`;
   await banco.semear(caminho, acervo);
-  const [pecas, looks, usos] = await Promise.all(
-    [caminho, `${caminho}/lists/looks`, `${caminho}/lists/usos`].map(banco.lerTudo),
+  const [pecas, looks, usos, ajustes] = await Promise.all(
+    [caminho, ...['looks', 'usos', 'ajustes'].map(lista => `${caminho}/lists/${lista}`)].map(banco.lerTudo),
   );
-  return { pecas, looks, usos };
+  return { pecas, looks, usos, ajustes };
 }
 
 export function criarPlataformaLocal() {

@@ -9,13 +9,15 @@ import {
 } from '../constantes.js';
 import { sugerirComIA } from '../consultora-ia.js';
 import {
-  $, avisarFalhaAoSalvar, criar, criarBotao, criarBotaoDeIcone, criarFoto, criarIcone, criarNome,
+  $, avisarFalhaAoSalvar, criar, criarBotao, criarBotaoDeIcone, criarIcone, criarNome, criarPilula,
   mostrarMensagem,
 } from '../dom.js';
 import {
   alternarPeca, alternarTrava, atualizarTela, colocarNoLook, definirLook, estado, pecasSelecionadas,
   tirarDoLook,
 } from '../estado.js';
+import { nomeDaPeca } from '../pecas.js';
+import { criarMiniatura } from './lightbox.js';
 
 const PREFERENCIA_IA = 'ia';
 const MENSAGENS_DE_ERRO = {
@@ -67,12 +69,6 @@ function escolherOcasiao(ocasiao) {
   if (!mudou || formatoTravado()) return;
   const formato = FILTROS_DE_PECA_UNICA.includes(ocasiao) ? PECA_UNICA : PAR;
   if (temPecaParaFormato(formato, contextoAtual())) mudarFormato(formato);
-}
-
-function criarPilula(texto, ativa, aoEscolher) {
-  const pilula = criarBotao(texto, () => aoEscolher(texto), ativa);
-  pilula.setAttribute('aria-pressed', ativa);
-  return pilula;
 }
 
 function desenharFiltros() {
@@ -127,7 +123,7 @@ function criarCartao(tipo, classe, textoVazio) {
     criar('h2', { textContent: tipo }),
     criar('div', { className: 'vitrine' },
       criarSeta(tipo, -1, travada),
-      peca ? criarFoto(peca) : criar('span', { className: 'vazio', textContent: textoVazio }),
+      peca ? criarMiniatura(peca) : criar('span', { className: 'vazio', textContent: textoVazio }),
       criarSeta(tipo, 1, travada)),
   );
   if (peca) cartao.append(criarNome(peca), criarCadeado(peca, travada));
@@ -167,7 +163,7 @@ function desenharAlternativa() {
   const pecas = pecasDaCombinacao(estado.itens, estado.alternativa);
   $('altBox').hidden = !pecas.length;
   $('alt').replaceChildren(
-    ...pecas.map(criarFoto),
+    ...pecas.map(peca => criarMiniatura(peca)),
     criarBotao('Usar esta', () => definirLook(estado.alternativa, estado.selecao)),
   );
 }
@@ -178,9 +174,10 @@ function desenharDisponiveis() {
     estado.itens.filter(peca => peca.tipo === tipo && serveParaOcasiao(peca, contexto)));
   $('disponiveis').replaceChildren(...pecas.map(peca => {
     const escolhida = estado.selecao[peca.tipo] === peca.id;
-    const botao = criar('button', { type: 'button', onclick: () => alternarPeca(peca) }, criarFoto(peca));
+    const botao = criarBotaoDeIcone(escolhida ? 'certo' : 'mais',
+      `Usar no look: ${nomeDaPeca(peca)}`, () => alternarPeca(peca), 'escolher');
     botao.setAttribute('aria-pressed', escolhida);
-    return botao;
+    return criar('div', { className: 'disponivel' }, criarMiniatura(peca), botao);
   }));
   if (!pecas.length) {
     $('disponiveis').append(criar('p', { textContent: 'Nenhuma peça para este filtro.' }));

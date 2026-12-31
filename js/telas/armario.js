@@ -1,8 +1,9 @@
 import { FILTRO_CAPSULA, FILTRO_TODOS, FILTROS, TIPOS } from '../constantes.js';
-import { $, criar, criarBotao, criarFoto, criarNome, desenharOpcoes } from '../dom.js';
+import { $, criar, criarBotao, criarNome, desenharOpcoes } from '../dom.js';
 import { alternarPeca, atualizarTela, estado } from '../estado.js';
 import { ehBasic, legendaOriginal, nomeDaPeca } from '../pecas.js';
 import { abrirDetalhes } from './detalhes.js';
+import { criarMiniatura } from './lightbox.js';
 
 const paraBusca = texto => texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const passaNaBusca = peca =>
@@ -15,12 +16,12 @@ function passaNoFiltro(peca) {
 }
 
 function criarCartao(peca) {
-  const foto = criarFoto(peca);
-  foto.className = estado.selecao[peca.tipo] === peca.id ? 'sel' : '';
-  foto.onclick = () => alternarPeca(peca);
+  const noLook = estado.selecao[peca.tipo] === peca.id;
+  const usar = criarBotao(noLook ? 'Tirar' : 'Usar', () => alternarPeca(peca), noLook);
+  usar.setAttribute('aria-label', `${noLook ? 'Tirar do look' : 'Usar no look'}: ${nomeDaPeca(peca)}`);
 
-  const cartao = criar('figure', {}, foto, criarNome(peca),
-    criarBotao('Detalhes', () => abrirDetalhes(peca)));
+  const cartao = criar('figure', {}, criarMiniatura(peca, noLook ? 'sel' : ''), criarNome(peca),
+    criar('div', { className: 'botoes' }, usar, criarBotao('Detalhes', () => abrirDetalhes(peca))));
   if (ehBasic(peca)) cartao.append(criar('span', { className: 'b', textContent: 'BASIC' }));
   return cartao;
 }

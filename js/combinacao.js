@@ -21,15 +21,17 @@ const PADROES_DE_COR = [
   ['bege/nude', /\bbege|\bnude|\bareia|\bcreme/],
   ['cinza', /\bcinza/],
   ['marinho', /marinho/],
-  ['marrom', /marrom|caramelo/],
-  ['verde', /\bverde/],
+  ['marrom', /marrom|caramelo|terracota/],
+  ['verde', /\bverde|musgo|oliva/],
   ['azul', /\bazul/],
   ['rosa', /\brosa|fucsia|magenta|\bpink/],
   ['vinho/vermelho', /\bvinho|vermelh|bordo/],
-  ['amarelo', /amarel/],
+  ['amarelo', /amarel|mostarda/],
   ['laranja', /laranja/],
+  ['roxo', /\brox[oa]|lilas|lavanda/],
   ['jeans', /jeans/],
 ];
+export const CORES = PADROES_DE_COR.map(([cor]) => cor);
 const NEUTROS = ['preto', 'branco', 'off-white', 'bege/nude', 'cinza', 'marinho', 'jeans', 'marrom'];
 const CORES_ANALOGAS = [
   ['azul', 'verde'],
@@ -78,11 +80,21 @@ function identificarFamilia(cor) {
   return NEUTROS.includes(cor) ? 'neutro' : 'cromatico';
 }
 
+function textoDaPeca(peca) {
+  const legendaSemCategoria = (peca.standardizedCaption || '').split('•')[0];
+  return semAcentos([legendaOriginal(peca), legendaSemCategoria, peca.desc || ''].join(' '));
+}
+
+/** Todas as cores citadas nos textos da peça; a primeira é a principal. */
+export const coresDaPeca = peca => {
+  const texto = textoDaPeca(peca);
+  return PADROES_DE_COR.filter(([, padrao]) => padrao.test(texto)).map(([cor]) => cor);
+};
+
 /** Deduz cor, volume e formalidade a partir dos textos da peça. */
 export function classificar(peca) {
-  const legendaSemCategoria = (peca.standardizedCaption || '').split('•')[0];
-  const texto = semAcentos([legendaOriginal(peca), legendaSemCategoria, peca.desc || ''].join(' '));
-  const cor = PADROES_DE_COR.find(([, padrao]) => padrao.test(texto))?.[0];
+  const texto = textoDaPeca(peca);
+  const [cor] = coresDaPeca(peca);
   return {
     cor,
     familia: identificarFamilia(cor),

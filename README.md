@@ -23,6 +23,8 @@ no projeto da Vercel; o código nunca entra no repositório. `npx serve` não ex
 
 - `js/combinacao.js`: regras que montam e pontuam os looks
 - `js/formulas.js`: nomes de look e uso do histórico
+- `js/trabalho.js`: dia da semana, cores de cada dia e calças base da roupa de trabalho
+- `js/autossalvar.js`: gravação automática das observações
 - `js/abas.js`: navegação entre as telas
 - `js/telas/`: uma tela por arquivo
 - `js/armazenamento.js` e `js/plataforma-*.js`: gravação dos dados, no aparelho ou na nuvem

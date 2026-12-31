@@ -16,6 +16,8 @@ export const mencionaBasic = texto => /\bbasic\b/i.test(texto);
 export const legendaOriginal = peca => peca.rawCaption ?? peca.nome ?? '';
 export const ehBasic = peca => peca.capsula ?? mencionaBasic(legendaOriginal(peca));
 
+export const observacaoDaPeca = peca => peca.obs?.trim() ?? '';
+
 export function ocasioesDaPeca(peca) {
   if (peca.para?.length) return peca.para;
   if (peca.uso === 'Qualquer ocasião') return OCASIOES;

@@ -2,7 +2,7 @@
 import { enviarFotoParaNuvem, gravarNaNuvem, lerNuvem, removerFotoDaNuvem } from './nuvem.js';
 
 const INTERVALO = 3 * 60 * 1000; // espaçado para caber na cota gratuita; voltar ao app também atualiza
-const LISTAS = { 'lists/looks': 'looks', 'lists/usos': 'usos' };
+const LISTAS = { 'lists/looks': 'looks', 'lists/usos': 'usos', 'lists/ajustes': 'ajustes' };
 
 const nomeDaColecao = caminho => LISTAS[caminho.split('/').slice(-2).join('/')] ?? 'pecas';
 
@@ -14,7 +14,7 @@ function criarBanco() {
   let envio = null;
 
   const entregar = ({ colecao, aoMudar }) => aoMudar({
-    docs: Object.entries(atual.armario[colecao]).map(([id, v]) => ({ id, data: () => v })),
+    docs: Object.entries(atual.armario[colecao] ?? {}).map(([id, v]) => ({ id, data: () => v })),
   });
 
   function receber(novo) {

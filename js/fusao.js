@@ -35,13 +35,17 @@ function operacoesDosUsos(local, nuvem) {
     }));
 }
 
-/** `local` e `nuvem` têm o formato { pecas, looks, usos }, cada um com documentos por id. */
+const criarOsQueFaltam = (colecao, local = {}, nuvem = {}) => Object.entries(local)
+  .filter(([id]) => !nuvem[id])
+  .map(([id, valor]) => ({ colecao, id, acao: 'criar', valor }));
+
+/** `local` e `nuvem` têm o formato { pecas, looks, usos, ajustes }, cada um com documentos por id. */
 export function planejarFusao(local, nuvem, acervo) {
   const originais = Object.fromEntries(acervo.map(peca => [peca.id, semId(peca)]));
   return [
     ...operacoesDasPecas(local.pecas, nuvem.pecas, originais),
-    ...Object.entries(local.looks).filter(([id]) => !nuvem.looks[id])
-      .map(([id, valor]) => ({ colecao: 'looks', id, acao: 'criar', valor })),
+    ...criarOsQueFaltam('looks', local.looks, nuvem.looks),
+    ...criarOsQueFaltam('ajustes', local.ajustes, nuvem.ajustes),
     ...operacoesDosUsos(local.usos, nuvem.usos),
   ].filter(({ id, acao }) => acao === 'delete' || !nuvem.removidos?.[id]);
 }

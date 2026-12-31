@@ -6,8 +6,10 @@ import { aoAtualizar, atualizarTela, estado } from './estado.js';
 import { desenharTelaArmario, iniciarTelaArmario, mostrarBusca } from './telas/armario.js';
 import { iniciarTelaCadastro, liberarCadastro } from './telas/cadastro.js';
 import { iniciarConfig } from './telas/config.js';
+import { iniciarLightbox } from './telas/lightbox.js';
 import { desenharTelaProvador, iniciarTelaProvador } from './telas/provador.js';
 import { desenharTelaSalvos } from './telas/salvos.js';
+import { desenharTelaTrabalho, iniciarTelaTrabalho } from './telas/trabalho.js';
 
 function iniciarTopo() {
   $('abrirBusca').onclick = () => {
@@ -48,6 +50,10 @@ async function carregarArmario() {
         atualizarTela();
       },
       aoMudarHistorico(historico) { estado.historico = historico; },
+      aoMudarAjustesDeTrabalho(ajustes) {
+        estado.ajustesDeTrabalho = ajustes;
+        atualizarTela();
+      },
       aoFalhar: erro => mostrarSituacao(descreverFalha(erro)),
     });
   } catch {
@@ -60,11 +66,14 @@ async function carregarArmario() {
 aoAtualizar(desenharTelaProvador);
 aoAtualizar(desenharTelaArmario);
 aoAtualizar(desenharTelaSalvos);
+aoAtualizar(desenharTelaTrabalho);
 iniciarTopo();
 iniciarConfig();
 iniciarTelaProvador();
 iniciarTelaArmario();
 iniciarTelaCadastro();
+iniciarTelaTrabalho();
+iniciarLightbox();
 abrirAba('ver');
 atualizarTela();
 carregarArmario();

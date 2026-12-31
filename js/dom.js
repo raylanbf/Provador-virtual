@@ -42,6 +42,12 @@ export function criarBotaoDeIcone(icone, rotulo, aoClicar, classe = '') {
   return botao;
 }
 
+export function criarPilula(texto, ativa, aoEscolher) {
+  const pilula = criarBotao(texto, () => aoEscolher(texto), ativa);
+  pilula.setAttribute('aria-pressed', ativa);
+  return pilula;
+}
+
 export function mostrarMensagem(texto) {
   $('msg').textContent = texto;
 }

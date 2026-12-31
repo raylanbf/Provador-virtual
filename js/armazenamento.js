@@ -12,14 +12,19 @@ const plataforma = window.claude ?? (NA_NUVEM ? criarPlataformaNuvem() : criarPl
 let pecas;
 let looks;
 let usos;
+let ajustes;
 let fotos;
+
+const AJUSTES_DE_TRABALHO = 'trabalho';
 
 const lerDocumentos = resultado => resultado.docs.map(doc => ({ ...doc.data(), id: doc.id }));
 
 // Cadastros antigos usavam o tipo "Casaco".
 const migrarTipo = peca => (peca.tipo === 'Casaco' ? { ...peca, tipo: TIPO.SOBREPOSICAO } : peca);
 
-export async function conectar({ aoMudarPecas, aoMudarLooks, aoMudarHistorico, aoFalhar }) {
+export async function conectar({
+  aoMudarPecas, aoMudarLooks, aoMudarHistorico, aoMudarAjustesDeTrabalho, aoFalhar,
+}) {
   const [banco, usuario, arquivos] = await Promise.all(
     ['db', 'user', 'assets'].map(nome => plataforma.use(nome)),
   );
@@ -31,10 +36,14 @@ export async function conectar({ aoMudarPecas, aoMudarLooks, aoMudarHistorico, a
   pecas = banco.collection(caminho);
   looks = banco.collection(`${caminho}/lists/looks`);
   usos = banco.collection(`${caminho}/lists/usos`);
+  ajustes = banco.collection(`${caminho}/lists/ajustes`);
   pecas.onSnapshot(r => aoMudarPecas(lerDocumentos(r).filter(p => p.foto).map(migrarTipo)), aoFalhar);
   looks.onSnapshot(r => aoMudarLooks(lerDocumentos(r)), aoFalhar);
   // Sem o histórico o app continua funcionando, por isso a falha é ignorada.
   usos.onSnapshot(r => aoMudarHistorico(lerDocumentos(r)), () => {});
+  ajustes.onSnapshot(r => aoMudarAjustesDeTrabalho(
+    r.docs.find(doc => doc.id === AJUSTES_DE_TRABALHO)?.data() ?? {},
+  ), () => {});
 }
 
 export const obterIA = () => plataforma.use('sample');
@@ -50,6 +59,8 @@ export const removerLook = id => looks.doc(id).delete();
 export const registrarUsoDoLook = (chave, vezes) => usos
   .doc(chave.replaceAll('|', '_'))
   .set({ chave, vezes, ultimoUso: Date.now() });
+
+export const salvarAjustesDeTrabalho = valor => ajustes.doc(AJUSTES_DE_TRABALHO).set(valor);
 
 export const enviarFoto = async blob => (await fotos.upload(blob)).id;
 export const removerFoto = async id => fotos.delete?.(id);
