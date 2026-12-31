@@ -29,7 +29,7 @@ test('penaliza look recente e favorece fórmula consagrada', () => {
 });
 
 test('a pontuação do look considera o histórico', () => {
-  const contexto = { itens: [preta, calcaPreta], ocasioes: [FACULDADE], clima: 'Calor' };
+  const contexto = { itens: [preta, calcaPreta], ocasioes: [FACULDADE] };
   const look = { [TIPO.CIMA]: 'a', [TIPO.BAIXO]: 'b' };
   const historico = [{ chave: 'a|b', vezes: 1, ultimoUso: Date.now() }];
   assert.ok(pontuar(look, { ...contexto, historico }).pontos < pontuar(look, contexto).pontos);

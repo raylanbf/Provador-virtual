@@ -17,14 +17,14 @@ async function descreverPecas(ia, pecas) {
   }
 }
 
-function montarPedido(pecas, { ocasioes, clima }, lookAtual, travadas) {
+function montarPedido(pecas, { ocasioes }, lookAtual, travadas) {
   const lista = pecas
     .map((p, i) => `${i}: ${p.tipo}, ${nomeDaPeca(p)}, ${p.desc || ''}, usada ${p.usos || 0}x`)
     .join('\n');
   const fixas = travadas.map(peca => pecas.indexOf(peca)).join(', ');
   const exigencia = fixas ? ` Inclua obrigatoriamente: ${fixas}.` : '';
   const evitar = lookAtual.map(peca => pecas.indexOf(peca));
-  return `Você é consultora de moda. Monte um look para ${ocasioes.join(' ou ')}, clima de ${clima}, só com estas peças. `
+  return `Você é consultora de moda. Monte um look para ${ocasioes.join(' ou ')}, só com estas peças. `
     + 'Use uma peça única, ou uma parte de cima com uma de baixo; calçado, bolsa e sobreposição '
     + `(blazer, casaco, por cima da roupa) se fizer sentido.${exigencia} Varie em relação a: ${evitar}. `
     + `Responda só JSON {"pecas":[números],"porque":"uma frase curta"}.\n${lista}`;

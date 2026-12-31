@@ -5,7 +5,7 @@ import {
   chaveDaCombinacao, pecasDaCombinacao, serveParaOcasiao, sugerirAjuste, sugerirAlternativa, sugerirLook,
 } from '../combinacao.js';
 import {
-  CLIMAS, FILTROS_DE_OCASIAO, FILTROS_DE_PECA_UNICA, FORMATOS, PAR, PECA_UNICA, TIPO, TIPOS,
+  FILTROS_DE_OCASIAO, FILTROS_DE_PECA_UNICA, FORMATOS, PAR, PECA_UNICA, TIPO, TIPOS,
 } from '../constantes.js';
 import { sugerirComIA } from '../consultora-ia.js';
 import {
@@ -69,26 +69,15 @@ function escolherOcasiao(ocasiao) {
   if (temPecaParaFormato(formato, contextoAtual())) mudarFormato(formato);
 }
 
-function escolherClima(clima) {
-  estado.clima = clima;
-  atualizarTela();
-}
-
 function criarPilula(texto, ativa, aoEscolher) {
   const pilula = criarBotao(texto, () => aoEscolher(texto), ativa);
   pilula.setAttribute('aria-pressed', ativa);
   return pilula;
 }
 
-const criarPilulaDeOcasiao = nome => criarPilula(nome, nome === estado.ocasiao, escolherOcasiao);
-
 function desenharFiltros() {
-  const [trabalho, casual, noite, fimDeSemana, ...outras] = Object.keys(FILTROS_DE_OCASIAO);
-  $('filtrosDoLook').replaceChildren(
-    ...[trabalho, casual, noite, fimDeSemana].map(criarPilulaDeOcasiao),
-    ...CLIMAS.map(nome => criarPilula(nome, nome === estado.clima, escolherClima)),
-    ...outras.map(criarPilulaDeOcasiao),
-  );
+  $('filtrosDoLook').replaceChildren(...Object.keys(FILTROS_DE_OCASIAO).map(nome =>
+    criarPilula(nome, nome === estado.ocasiao, escolherOcasiao)));
   $('formatos').replaceChildren(...Object.keys(FORMATOS).map(nome =>
     criarPilula(nome, nome === estado.formato, mudarFormato)));
 }

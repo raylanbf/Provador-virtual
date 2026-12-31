@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { classificar, serveParaOcasiao, sugerirLook, temConflito } from '../js/combinacao.js';
-import { CALOR, FRIO, TIPO, TRABALHO_E_FACULDADE } from '../js/constantes.js';
+import { TIPO, TRABALHO_E_FACULDADE } from '../js/constantes.js';
 import { padronizarLegenda } from '../js/pecas.js';
 
 const peca = (id, tipo, nome, extras = {}) =>
   ({ id, tipo, nome, foto: 'data:', para: [TRABALHO_E_FACULDADE], ...extras });
 const contexto = (itens, extras = {}) =>
-  ({ itens, ocasioes: [TRABALHO_E_FACULDADE], clima: CALOR, soCapsula: false, travadas: [], ...extras });
+  ({ itens, ocasioes: [TRABALHO_E_FACULDADE], soCapsula: false, travadas: [], ...extras });
 
 const blusa = peca('blusa', TIPO.CIMA, 'blusa preta');
 const calca = peca('calca', TIPO.BAIXO, 'calça jeans');
@@ -21,15 +21,13 @@ test('padroniza a legenda com objeto, cor e categoria', () => {
 test('manga longa não conta como volume amplo', () => {
   const classe = classificar(peca('x', TIPO.CIMA, 'blusa manga longa azul'));
   assert.equal(classe.volume, 'reto');
-  assert.equal(classe.mangaLonga, true);
   assert.equal(classe.cor, 'azul');
 });
 
-test('bloqueia duas estampas e casaco pesado no calor', () => {
+test('bloqueia duas estampas, mas não barra casaco', () => {
   const florida = classificar(peca('f', TIPO.CIMA, 'blusa florida'));
-  assert.equal(temConflito([florida, florida], FRIO), true);
-  assert.equal(temConflito([classificar(casaco)], CALOR), true);
-  assert.equal(temConflito([classificar(casaco)], FRIO), false);
+  assert.equal(temConflito([florida, florida]), true);
+  assert.equal(temConflito([classificar(casaco)]), false);
 });
 
 test('roupa esportiva não serve para trabalho, mas calçado esportivo serve', () => {
@@ -53,7 +51,7 @@ test('sugere look, avisa repetição e informa o motivo da falha', () => {
 test('a peça travada sempre entra no look', () => {
   const itens = [blusa, calca, casaco, peca('blusa2', TIPO.CIMA, 'camisa branca')];
   for (let i = 0; i < 20; i++) {
-    const { look } = sugerirLook(contexto(itens, { clima: FRIO, travadas: ['blusa2'] }), {});
+    const { look } = sugerirLook(contexto(itens, { travadas: ['blusa2'] }), {});
     assert.equal(look[TIPO.CIMA], 'blusa2');
   }
 });
@@ -63,7 +61,7 @@ test('mantém várias peças travadas e só troca o resto', () => {
     peca('calca2', TIPO.BAIXO, 'calça preta'), peca('vestido', TIPO.UNICA, 'vestido preto')];
   const vistas = new Set();
   for (let i = 0; i < 40; i++) {
-    const { look } = sugerirLook(contexto(itens, { clima: FRIO, travadas: ['blusa', 'casaco'] }), {});
+    const { look } = sugerirLook(contexto(itens, { travadas: ['blusa', 'casaco'] }), {});
     assert.equal(look[TIPO.CIMA], 'blusa');
     assert.equal(look[TIPO.SOBREPOSICAO], 'casaco');
     vistas.add(look[TIPO.BAIXO]);

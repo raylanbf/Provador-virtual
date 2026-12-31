@@ -1,7 +1,7 @@
 // Motor de regras que monta looks. Não acessa a tela nem o banco.
-// Combinação: { [tipo]: idDaPeca }. Contexto: { itens, ocasioes, clima, soCapsula, travadas, historico }.
+// Combinação: { [tipo]: idDaPeca }. Contexto: { itens, ocasioes, soCapsula, travadas, historico }.
 import {
-  CALOR, ESTILO_ESPORTIVO, ESTILO_FESTA, FACULDADE, FRIO, TIPO, TIPOS, TRABALHO, TRABALHO_E_FACULDADE,
+  ESTILO_ESPORTIVO, ESTILO_FESTA, FACULDADE, TIPO, TIPOS, TRABALHO, TRABALHO_E_FACULDADE,
 } from './constantes.js';
 import { avaliarHistorico, nomearLook } from './formulas.js';
 import { ehBasic, legendaOriginal, nomeDaPeca, ocasioesDaPeca } from './pecas.js';
@@ -92,25 +92,21 @@ export function classificar(peca) {
     esportivo: peca.estilo === ESTILO_ESPORTIVO || /academia|esportiv/.test(texto),
     formal: peca.estilo === ESTILO_FESTA || /\bgala\b|\bfesta\b|brilhant/.test(texto),
     trabalho: /social|blazer|alfaiataria/.test(texto),
-    mangaLonga: /mangas? (longa|comprida)/.test(texto),
-    pesado: peca.tipo === TIPO.SOBREPOSICAO
-      && /casaco|sobretudo|moletom|puffer|couro|\bla\b|inverno/.test(texto),
   };
 }
 
-export function temConflito(classes, clima) {
+export function temConflito(classes) {
   const estampadas = classes.filter(c => c.estampado).length;
   const cromaticas = classes.filter(c => c.familia === 'cromatico').length;
 
   const excessoDeEstampa = estampadas > 1 || (estampadas > 0 && classes.some(c => c.brilho));
   const esportivoComFormal = classes.some(c => c.esportivo) && classes.some(c => c.formal || c.trabalho);
   const coresSemNeutro = cromaticas > 1 && !classes.some(c => c.familia === 'neutro');
-  const pesadoNoCalor = clima === CALOR && classes.some(c => c.pesado);
-  return excessoDeEstampa || esportivoComFormal || coresSemNeutro || pesadoNoCalor;
+  return excessoDeEstampa || esportivoComFormal || coresSemNeutro;
 }
 
-const combinacaoTemConflito = (combinacao, { itens, clima }) =>
-  temConflito(pecasDaCombinacao(itens, combinacao).map(classificar), clima);
+const combinacaoTemConflito = (combinacao, { itens }) =>
+  temConflito(pecasDaCombinacao(itens, combinacao).map(classificar));
 
 // Cada critério devolve { pontos, motivo } ou null.
 function avaliarHarmonia(classes) {
@@ -146,12 +142,6 @@ function avaliarTerceiraPeca(base, temSobreposicao, ocasioes) {
     : null;
 }
 
-function avaliarFrio(classes, temSobreposicao, clima) {
-  return clima === FRIO && (temSobreposicao || classes.some(c => c.mangaLonga))
-    ? { pontos: 3, motivo: 'Camada extra para o frio' }
-    : null;
-}
-
 /** Favorece peças basic e as menos usadas que a média do seu tipo. */
 function pontosDaPeca(peca, itens) {
   const usos = itens.filter(item => item.tipo === peca.tipo).map(item => item.usos || 0);
@@ -159,7 +149,7 @@ function pontosDaPeca(peca, itens) {
   return (ehBasic(peca) ? 2 : 0) + ((peca.usos || 0) < media ? 2 : 0);
 }
 
-export function pontuar(combinacao, { itens, ocasioes, clima, historico }) {
+export function pontuar(combinacao, { itens, ocasioes, historico }) {
   const pecas = pecasDaCombinacao(itens, combinacao);
   const classes = pecas.map(classificar);
   const classeDoTipo = tipo => classes[pecas.findIndex(peca => peca.tipo === tipo)];
@@ -174,7 +164,6 @@ export function pontuar(combinacao, { itens, ocasioes, clima, historico }) {
     avaliarCoresAnalogas(classes),
     avaliarVolume(cima, baixo),
     avaliarTerceiraPeca(base, temSobreposicao, ocasioes),
-    avaliarFrio(classes, temSobreposicao, clima),
     avaliarHistorico(chaveDaCombinacao(itens, combinacao), historico),
   ].filter(Boolean);
 
@@ -203,7 +192,7 @@ function sortearBase(candidatas, travadas) {
 
 /** Sorteia uma combinação mantendo as peças travadas; devolve {} quando faltam peças para a base. */
 export function sortearCombinacao(contexto) {
-  const { itens, clima } = contexto;
+  const { itens } = contexto;
   const travadas = Object.fromEntries(itens
     .filter(peca => contexto.travadas.includes(peca.id))
     .map(peca => [peca.tipo, peca]));
@@ -219,8 +208,7 @@ export function sortearCombinacao(contexto) {
       combinacao[tipo] = travadas[tipo].id;
       continue;
     }
-    const dispensavel = tipo === TIPO.SOBREPOSICAO && clima !== FRIO;
-    if (dispensavel && Math.random() < CHANCE_SEM_SOBREPOSICAO) continue;
+    if (tipo === TIPO.SOBREPOSICAO && Math.random() < CHANCE_SEM_SOBREPOSICAO) continue;
 
     const compativeis = candidatas(tipo)
       .filter(peca => !combinacaoTemConflito({ ...combinacao, [tipo]: peca.id }, contexto));

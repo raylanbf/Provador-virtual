@@ -1,6 +1,6 @@
 # Provador virtual
 
-Armário digital que sugere looks por ocasião e clima. Site estático, sem etapa de build.
+Armário digital que sugere looks por ocasião. Site estático, sem etapa de build.
 
 ## Rodar
 

@@ -1,5 +1,5 @@
 // Estado único da aplicação. Depois de alterá-lo, chame atualizarTela().
-import { CALOR, FILTRO_TODOS, FORMATOS, PAR, TIPO } from './constantes.js';
+import { FILTRO_TODOS, FORMATOS, PAR, TIPO } from './constantes.js';
 import { pecasDaCombinacao } from './combinacao.js';
 
 export const estado = {
@@ -11,7 +11,6 @@ export const estado = {
   travadas: [],
   ocasiao: 'Trabalho',
   formato: PAR,
-  clima: CALOR,
   filtro: FILTRO_TODOS,
   busca: '',
 };

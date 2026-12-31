@@ -34,10 +34,6 @@ export const FORMATOS = {
 // Filtros que já abrem em peça única; os outros abrem em duas peças.
 export const FILTROS_DE_PECA_UNICA = ['Noite'];
 
-export const CALOR = 'Calor';
-export const FRIO = 'Frio';
-export const CLIMAS = [FRIO, CALOR];
-
 export const ESTILO_BASIC = 'Basic / Cápsula';
 export const ESTILO_FESTA = 'Festa';
 export const ESTILO_ESPORTIVO = 'Esportivo';

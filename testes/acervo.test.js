@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { ACERVO_INICIAL } from '../js/acervo-inicial.js';
 import { sugerirLook } from '../js/combinacao.js';
-import { CLIMAS, OCASIOES, TIPOS } from '../js/constantes.js';
+import { OCASIOES, TIPOS } from '../js/constantes.js';
 
 const raiz = new URL('../', import.meta.url);
 
@@ -17,11 +17,9 @@ test('cada peça do acervo tem id único, foto existente, tipo e ocasiões váli
   }
 });
 
-test('o acervo monta look para todas as ocasiões e climas', () => {
+test('o acervo monta look para todas as ocasiões', () => {
   for (const ocasiao of OCASIOES) {
-    for (const clima of CLIMAS) {
-      const contexto = { itens: ACERVO_INICIAL, ocasioes: [ocasiao], clima, soCapsula: false, travadas: [] };
-      assert.equal(sugerirLook(contexto, {}).erro, undefined, `${ocasiao} / ${clima}`);
-    }
+    const contexto = { itens: ACERVO_INICIAL, ocasioes: [ocasiao], soCapsula: false, travadas: [] };
+    assert.equal(sugerirLook(contexto, {}).erro, undefined, ocasiao);
   }
 });
