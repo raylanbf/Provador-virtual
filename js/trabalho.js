@@ -7,6 +7,10 @@ export const CORES_DE_TRABALHO = [LIVRE, ...CORES];
 
 // As chaves seguem Date.getDay(): 1 é segunda e 5 é sexta.
 export const DIAS = { 1: 'Segunda', 2: 'Terça', 3: 'Quarta', 4: 'Quinta', 5: 'Sexta' };
+// Ordem da barra da semana, que termina no fim de semana.
+export const DIAS_DA_SEMANA = Object.entries(DIAS)
+  .map(([dia, nome]) => ({ dia: Number(dia), nome }))
+  .concat({ dia: 6, nome: 'Sábado' }, { dia: 0, nome: 'Domingo' });
 export const CORES_PADRAO = {
   1: ['preto', 'branco', 'cinza'],
   2: ['bege/nude', 'marrom', 'off-white'],

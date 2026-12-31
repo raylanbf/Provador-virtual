@@ -14,7 +14,7 @@ export function abrirAba(ativa) {
   mostrarMensagem('');
   mostrarBusca(false);
   TELAS.forEach(id => { $(id).hidden = id !== ativa; });
-  $('filtrosDoLook').hidden = ativa !== 'ver';
+  ['filtrosDoLook', 'barraDaSemana'].forEach(id => { $(id).hidden = ativa !== 'ver'; });
 
   const destacada = ativa === 'novo' ? 'armario' : ativa;
   $('nav').replaceChildren(...Object.entries(ABAS).map(([id, { titulo, icone }]) => {

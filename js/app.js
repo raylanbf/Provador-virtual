@@ -4,9 +4,9 @@ import { FORA_DO_CLAUDE, NA_NUVEM, conectar } from './armazenamento.js';
 import { $ } from './dom.js';
 import { aoAtualizar, atualizarTela, estado } from './estado.js';
 import { desenharTelaArmario, iniciarTelaArmario, mostrarBusca } from './telas/armario.js';
+import { desenharBarraDaSemana, iniciarBarraDaSemana } from './telas/barra-da-semana.js';
 import { iniciarTelaCadastro, liberarCadastro } from './telas/cadastro.js';
 import { iniciarConfig } from './telas/config.js';
-import { desenharCorDoDia } from './telas/cor-do-dia.js';
 import { iniciarLightbox } from './telas/lightbox.js';
 import { desenharTelaProvador, iniciarTelaProvador } from './telas/provador.js';
 import { desenharTelaSalvos } from './telas/salvos.js';
@@ -64,7 +64,7 @@ async function carregarArmario() {
   }
 }
 
-aoAtualizar(desenharCorDoDia);
+aoAtualizar(desenharBarraDaSemana);
 aoAtualizar(desenharTelaProvador);
 aoAtualizar(desenharTelaArmario);
 aoAtualizar(desenharTelaSalvos);
@@ -76,6 +76,7 @@ iniciarTelaArmario();
 iniciarTelaCadastro();
 iniciarTelaTrabalho();
 iniciarLightbox();
+iniciarBarraDaSemana();
 abrirAba('ver');
 atualizarTela();
 carregarArmario();
