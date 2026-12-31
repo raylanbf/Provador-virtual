@@ -20,7 +20,7 @@ test('cada peça do acervo tem id único, foto existente, tipo e ocasiões váli
 test('o acervo monta look para todas as ocasiões e climas', () => {
   for (const ocasiao of OCASIOES) {
     for (const clima of CLIMAS) {
-      const contexto = { itens: ACERVO_INICIAL, ocasiao, clima, soCapsula: false, ancora: null };
+      const contexto = { itens: ACERVO_INICIAL, ocasioes: [ocasiao], clima, soCapsula: false, travadas: [] };
       assert.equal(sugerirLook(contexto, {}).erro, undefined, `${ocasiao} / ${clima}`);
     }
   }

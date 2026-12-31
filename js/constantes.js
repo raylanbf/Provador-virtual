@@ -14,9 +14,19 @@ export const FACULDADE = 'Faculdade';
 export const TRABALHO = 'Cursinho / trabalho';
 export const OCASIOES = [TRABALHO_E_FACULDADE, FACULDADE, TRABALHO, 'Passeio', 'Festa', 'Academia'];
 
+// Filtros do provador: cada um reúne ocasiões já marcadas nas peças.
+export const FILTROS_DE_OCASIAO = {
+  Trabalho: [TRABALHO_E_FACULDADE, TRABALHO],
+  Casual: ['Passeio'],
+  Noite: ['Festa'],
+  'Final de Semana': ['Passeio', 'Festa'],
+  Faculdade: [FACULDADE],
+  Academia: ['Academia'],
+};
+
 export const CALOR = 'Calor';
 export const FRIO = 'Frio';
-export const CLIMAS = [CALOR, FRIO];
+export const CLIMAS = [FRIO, CALOR];
 
 export const ESTILO_BASIC = 'Basic / Cápsula';
 export const ESTILO_FESTA = 'Festa';

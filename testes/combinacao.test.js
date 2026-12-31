@@ -7,7 +7,7 @@ import { padronizarLegenda } from '../js/pecas.js';
 const peca = (id, tipo, nome, extras = {}) =>
   ({ id, tipo, nome, foto: 'data:', para: [TRABALHO_E_FACULDADE], ...extras });
 const contexto = (itens, extras = {}) =>
-  ({ itens, ocasiao: TRABALHO_E_FACULDADE, clima: CALOR, soCapsula: false, ancora: null, ...extras });
+  ({ itens, ocasioes: [TRABALHO_E_FACULDADE], clima: CALOR, soCapsula: false, travadas: [], ...extras });
 
 const blusa = peca('blusa', TIPO.CIMA, 'blusa preta');
 const calca = peca('calca', TIPO.BAIXO, 'calça jeans');
@@ -50,10 +50,29 @@ test('sugere look, avisa repetição e informa o motivo da falha', () => {
   assert.equal(sugerirLook(contexto(estampadas), {}).erro, 'conflito');
 });
 
-test('a âncora sempre entra no look', () => {
+test('a peça travada sempre entra no look', () => {
   const itens = [blusa, calca, casaco, peca('blusa2', TIPO.CIMA, 'camisa branca')];
   for (let i = 0; i < 20; i++) {
-    const { look } = sugerirLook(contexto(itens, { clima: FRIO, ancora: 'blusa2' }), {});
+    const { look } = sugerirLook(contexto(itens, { clima: FRIO, travadas: ['blusa2'] }), {});
     assert.equal(look[TIPO.CIMA], 'blusa2');
   }
+});
+
+test('mantém várias peças travadas e só troca o resto', () => {
+  const itens = [blusa, calca, casaco, peca('blusa2', TIPO.CIMA, 'camisa branca'),
+    peca('calca2', TIPO.BAIXO, 'calça preta'), peca('vestido', TIPO.UNICA, 'vestido preto')];
+  const vistas = new Set();
+  for (let i = 0; i < 40; i++) {
+    const { look } = sugerirLook(contexto(itens, { clima: FRIO, travadas: ['blusa', 'casaco'] }), {});
+    assert.equal(look[TIPO.CIMA], 'blusa');
+    assert.equal(look[TIPO.SOBREPOSICAO], 'casaco');
+    vistas.add(look[TIPO.BAIXO]);
+  }
+  assert.deepEqual([...vistas].sort(), ['calca', 'calca2']);
+});
+
+test('um filtro com duas ocasiões aceita peças de qualquer uma delas', () => {
+  const fimDeSemana = { ocasioes: ['Passeio', 'Festa'], soCapsula: false };
+  assert.equal(serveParaOcasiao({ ...blusa, para: ['Festa'] }, fimDeSemana), true);
+  assert.equal(serveParaOcasiao({ ...blusa, para: ['Academia'] }, fimDeSemana), false);
 });

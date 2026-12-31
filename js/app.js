@@ -1,18 +1,22 @@
 // Ponto de entrada: liga as telas ao estado e carrega os dados.
+import { abrirAba } from './abas.js';
 import { SO_NESTE_NAVEGADOR, conectar } from './armazenamento.js';
-import { $, criarBotao, mostrarMensagem } from './dom.js';
+import { $ } from './dom.js';
 import { aoAtualizar, atualizarTela, estado } from './estado.js';
-import { desenharTelaArmario } from './telas/armario.js';
+import { desenharTelaArmario, iniciarTelaArmario, mostrarBusca } from './telas/armario.js';
 import { iniciarTelaCadastro, liberarCadastro } from './telas/cadastro.js';
-import { desenharTelaLook, iniciarTelaLook } from './telas/look.js';
+import { desenharTelaProvador, iniciarTelaProvador } from './telas/provador.js';
+import { desenharTelaSalvos } from './telas/salvos.js';
 
-const ABAS = { ver: 'Look', armario: 'Armário', novo: 'Adicionar' };
-
-function abrirAba(ativa) {
-  mostrarMensagem('');
-  Object.keys(ABAS).forEach(id => { $(id).hidden = id !== ativa; });
-  $('nav').replaceChildren(...Object.entries(ABAS).map(([id, titulo]) =>
-    criarBotao(titulo, () => abrirAba(id), id === ativa)));
+function iniciarTopo() {
+  $('abrirConfig').onclick = () => $('config').showModal();
+  $('fecharConfig').onclick = () => $('config').close();
+  $('abrirBusca').onclick = () => {
+    const abrir = $('busca').hidden;
+    abrirAba('armario');
+    mostrarBusca(abrir);
+  };
+  $('abrirCadastro').onclick = () => abrirAba('novo');
 }
 
 function mostrarSituacao(texto) {
@@ -42,9 +46,12 @@ async function carregarArmario() {
   }
 }
 
-aoAtualizar(desenharTelaLook);
+aoAtualizar(desenharTelaProvador);
 aoAtualizar(desenharTelaArmario);
-iniciarTelaLook();
+aoAtualizar(desenharTelaSalvos);
+iniciarTopo();
+iniciarTelaProvador();
+iniciarTelaArmario();
 iniciarTelaCadastro();
 abrirAba('ver');
 atualizarTela();

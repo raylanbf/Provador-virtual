@@ -1,5 +1,5 @@
 // Estado único da aplicação. Depois de alterá-lo, chame atualizarTela().
-import { CALOR, FILTRO_TODOS, TIPO, TRABALHO_E_FACULDADE } from './constantes.js';
+import { CALOR, FILTRO_TODOS, TIPO } from './constantes.js';
 import { pecasDaCombinacao } from './combinacao.js';
 
 export const estado = {
@@ -8,10 +8,11 @@ export const estado = {
   historico: [],
   selecao: {},
   alternativa: {},
-  ancora: null,
-  ocasiao: TRABALHO_E_FACULDADE,
+  travadas: [],
+  ocasiao: 'Trabalho',
   clima: CALOR,
   filtro: FILTRO_TODOS,
+  busca: '',
 };
 
 const observadores = [];
@@ -20,19 +21,40 @@ export const atualizarTela = () => observadores.forEach(desenhar => desenhar());
 
 export const pecasSelecionadas = () => pecasDaCombinacao(estado.itens, estado.selecao);
 
+/** Troca o look e solta o cadeado das peças que saíram dele. */
+export function definirLook(selecao, alternativa = estado.alternativa) {
+  const ids = Object.values(selecao);
+  estado.selecao = selecao;
+  estado.alternativa = alternativa;
+  estado.travadas = estado.travadas.filter(id => ids.includes(id));
+  atualizarTela();
+}
+
 /** Peça única substitui o par cima/baixo, e vice-versa. */
-export function alternarPeca(peca) {
-  const { selecao } = estado;
-  if (selecao[peca.tipo] === peca.id) {
-    delete selecao[peca.tipo];
-  } else {
-    selecao[peca.tipo] = peca.id;
-    if (peca.tipo === TIPO.UNICA) {
-      delete selecao[TIPO.CIMA];
-      delete selecao[TIPO.BAIXO];
-    } else if ([TIPO.CIMA, TIPO.BAIXO].includes(peca.tipo)) {
-      delete selecao[TIPO.UNICA];
-    }
+export function colocarNoLook(peca) {
+  const selecao = { ...estado.selecao, [peca.tipo]: peca.id };
+  if (peca.tipo === TIPO.UNICA) {
+    delete selecao[TIPO.CIMA];
+    delete selecao[TIPO.BAIXO];
+  } else if ([TIPO.CIMA, TIPO.BAIXO].includes(peca.tipo)) {
+    delete selecao[TIPO.UNICA];
   }
+  definirLook(selecao);
+}
+
+export function tirarDoLook(tipo) {
+  const { [tipo]: _, ...restante } = estado.selecao;
+  definirLook(restante);
+}
+
+export function alternarPeca(peca) {
+  if (estado.selecao[peca.tipo] === peca.id) tirarDoLook(peca.tipo);
+  else colocarNoLook(peca);
+}
+
+export function alternarTrava(id) {
+  estado.travadas = estado.travadas.includes(id)
+    ? estado.travadas.filter(travada => travada !== id)
+    : [...estado.travadas, id];
   atualizarTela();
 }

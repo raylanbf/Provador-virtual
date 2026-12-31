@@ -25,6 +25,23 @@ export const criarFoto = peca => criar('img', {
 });
 export const criarNome = peca => criar('div', { className: 'n', textContent: nomeDaPeca(peca) });
 
+/** Ícone do conjunto declarado no index.html. */
+export function criarIcone(nome) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const uso = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  uso.setAttribute('href', `#i-${nome}`);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.append(uso);
+  return svg;
+}
+
+export function criarBotaoDeIcone(icone, rotulo, aoClicar, classe = '') {
+  const botao = criar('button', { type: 'button', title: rotulo, onclick: aoClicar, className: classe },
+    criarIcone(icone));
+  botao.setAttribute('aria-label', rotulo);
+  return botao;
+}
+
 export function mostrarMensagem(texto) {
   $('msg').textContent = texto;
 }

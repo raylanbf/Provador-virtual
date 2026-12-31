@@ -17,25 +17,29 @@ async function descreverPecas(ia, pecas) {
   }
 }
 
-function montarPedido(pecas, { ocasiao, clima }, lookAtual, indiceDaAncora) {
+function montarPedido(pecas, { ocasioes, clima }, lookAtual, travadas) {
   const lista = pecas
     .map((p, i) => `${i}: ${p.tipo}, ${nomeDaPeca(p)}, ${p.desc || ''}, usada ${p.usos || 0}x`)
     .join('\n');
-  const exigencia = indiceDaAncora < 0 ? '' : ` Inclua obrigatoriamente a peça ${indiceDaAncora}.`;
+  const fixas = travadas.map(peca => pecas.indexOf(peca)).join(', ');
+  const exigencia = fixas ? ` Inclua obrigatoriamente: ${fixas}.` : '';
   const evitar = lookAtual.map(peca => pecas.indexOf(peca));
-  return `Você é consultora de moda. Monte um look para ${ocasiao}, clima de ${clima}, só com estas peças. `
+  return `Você é consultora de moda. Monte um look para ${ocasioes.join(' ou ')}, clima de ${clima}, só com estas peças. `
     + 'Use uma peça única, ou uma parte de cima com uma de baixo; calçado, bolsa e sobreposição '
     + `(blazer, casaco, por cima da roupa) se fizer sentido.${exigencia} Varie em relação a: ${evitar}. `
     + `Responda só JSON {"pecas":[números],"porque":"uma frase curta"}.\n${lista}`;
 }
 
-function montarCombinacao(indices, pecas, ancora) {
+function montarCombinacao(indices, pecas, travadas) {
   const combinacao = {};
   for (const indice of indices) {
     const peca = pecas[indice];
     if (peca) combinacao[peca.tipo] = peca.id;
   }
-  if (ancora) combinacao[ancora.tipo] = ancora.id;
+  // As travadas prevalecem, inclusive na escolha entre peça única e par.
+  const travouPar = travadas.some(peca => [TIPO.CIMA, TIPO.BAIXO].includes(peca.tipo));
+  if (travouPar) delete combinacao[TIPO.UNICA];
+  travadas.forEach(peca => { combinacao[peca.tipo] = peca.id; });
 
   if (combinacao[TIPO.UNICA]) {
     delete combinacao[TIPO.CIMA];
@@ -48,11 +52,11 @@ function montarCombinacao(indices, pecas, ancora) {
 
 export async function sugerirComIA(ia, pecas, contexto, lookAtual) {
   await descreverPecas(ia, pecas);
-  const indiceDaAncora = pecas.findIndex(peca => peca.id === contexto.ancora);
-  const pedido = montarPedido(pecas, contexto, lookAtual, indiceDaAncora);
+  const travadas = pecas.filter(peca => contexto.travadas.includes(peca.id));
+  const pedido = montarPedido(pecas, contexto, lookAtual, travadas);
   const resposta = await ia.json(pedido, { cache: false });
   return {
-    look: montarCombinacao(resposta.pecas, pecas, pecas[indiceDaAncora]),
+    look: montarCombinacao(resposta.pecas, pecas, travadas),
     motivo: String(resposta.porque),
   };
 }

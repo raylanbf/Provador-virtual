@@ -1,8 +1,12 @@
 import { FILTRO_CAPSULA, FILTRO_TODOS, FILTROS, TIPOS } from '../constantes.js';
 import { $, criar, criarBotao, criarFoto, criarNome, desenharOpcoes } from '../dom.js';
 import { alternarPeca, atualizarTela, estado } from '../estado.js';
-import { ehBasic } from '../pecas.js';
+import { ehBasic, legendaOriginal, nomeDaPeca } from '../pecas.js';
 import { abrirDetalhes } from './detalhes.js';
+
+const paraBusca = texto => texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const passaNaBusca = peca =>
+  paraBusca(`${nomeDaPeca(peca)} ${legendaOriginal(peca)}`).includes(paraBusca(estado.busca.trim()));
 
 function passaNoFiltro(peca) {
   if (estado.filtro === FILTRO_TODOS) return true;
@@ -22,7 +26,7 @@ function criarCartao(peca) {
 }
 
 function criarSecao(tipo) {
-  const pecas = estado.itens.filter(peca => peca.tipo === tipo && passaNoFiltro(peca));
+  const pecas = estado.itens.filter(peca => peca.tipo === tipo && passaNoFiltro(peca) && passaNaBusca(peca));
   if (!pecas.length) return [];
   return [
     criar('h2', { textContent: `${tipo} (${pecas.length})` }),
@@ -35,8 +39,30 @@ export function desenharTelaArmario() {
     estado.filtro = filtro;
     atualizarTela();
   });
-  $('lista').replaceChildren(...TIPOS.flatMap(criarSecao));
+  const secoes = TIPOS.flatMap(criarSecao);
+  $('lista').replaceChildren(...secoes);
+  if (estado.itens.length && !secoes.length) {
+    $('lista').append(criar('p', { textContent: 'Nenhuma peça encontrada.' }));
+  }
   if (!estado.itens.length) {
     $('lista').append(criar('p', { textContent: 'Armário vazio. Cadastre a primeira peça em Adicionar.' }));
   }
+}
+
+export function mostrarBusca(visivel) {
+  $('busca').hidden = !visivel;
+  if (visivel) {
+    $('busca').focus();
+  } else if (estado.busca) {
+    $('busca').value = '';
+    estado.busca = '';
+    atualizarTela();
+  }
+}
+
+export function iniciarTelaArmario() {
+  $('busca').oninput = () => {
+    estado.busca = $('busca').value;
+    atualizarTela();
+  };
 }

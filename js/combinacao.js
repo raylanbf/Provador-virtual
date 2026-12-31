@@ -1,5 +1,5 @@
 // Motor de regras que monta looks. Não acessa a tela nem o banco.
-// Combinação: { [tipo]: idDaPeca }. Contexto: { itens, ocasiao, clima, soCapsula, ancora, historico }.
+// Combinação: { [tipo]: idDaPeca }. Contexto: { itens, ocasioes, clima, soCapsula, travadas, historico }.
 import {
   CALOR, ESTILO_ESPORTIVO, ESTILO_FESTA, FACULDADE, FRIO, TIPO, TIPOS, TRABALHO, TRABALHO_E_FACULDADE,
 } from './constantes.js';
@@ -51,9 +51,7 @@ export const chaveDaCombinacao = (itens, combinacao) => pecasDaCombinacao(itens,
   .map(peca => peca.id)
   .join('|');
 
-export function serveParaOcasiao(peca, { ocasiao, soCapsula }) {
-  if (soCapsula && !ehBasic(peca)) return false;
-
+function serveParaUmaOcasiao(peca, ocasiao) {
   const ocasiaoDeTrabalho = [TRABALHO_E_FACULDADE, FACULDADE, TRABALHO].includes(ocasiao);
   const ehAcessorio = [TIPO.CALCADO, TIPO.BOLSA].includes(peca.tipo);
   if (ocasiaoDeTrabalho && peca.estilo === ESTILO_ESPORTIVO && !ehAcessorio) return false;
@@ -61,6 +59,11 @@ export function serveParaOcasiao(peca, { ocasiao, soCapsula }) {
   const ocasioes = ocasioesDaPeca(peca);
   return ocasioes.includes(ocasiao)
     || (ocasiao === TRABALHO_E_FACULDADE && ocasioes.includes(FACULDADE) && ocasioes.includes(TRABALHO));
+}
+
+export function serveParaOcasiao(peca, { ocasioes, soCapsula }) {
+  if (soCapsula && !ehBasic(peca)) return false;
+  return ocasioes.some(ocasiao => serveParaUmaOcasiao(peca, ocasiao));
 }
 
 function identificarVolume(texto) {
@@ -137,8 +140,8 @@ function avaliarVolume(cima, baixo) {
     : null;
 }
 
-function avaliarTerceiraPeca(base, temSobreposicao, ocasiao) {
-  return ocasiao === TRABALHO_E_FACULDADE && temSobreposicao && base.every(c => c.familia === 'neutro')
+function avaliarTerceiraPeca(base, temSobreposicao, ocasioes) {
+  return ocasioes.includes(TRABALHO_E_FACULDADE) && temSobreposicao && base.every(c => c.familia === 'neutro')
     ? { pontos: 2, motivo: 'Base neutra + terceira peça' }
     : null;
 }
@@ -156,7 +159,7 @@ function pontosDaPeca(peca, itens) {
   return (ehBasic(peca) ? 2 : 0) + ((peca.usos || 0) < media ? 2 : 0);
 }
 
-export function pontuar(combinacao, { itens, ocasiao, clima, historico }) {
+export function pontuar(combinacao, { itens, ocasioes, clima, historico }) {
   const pecas = pecasDaCombinacao(itens, combinacao);
   const classes = pecas.map(classificar);
   const classeDoTipo = tipo => classes[pecas.findIndex(peca => peca.tipo === tipo)];
@@ -170,7 +173,7 @@ export function pontuar(combinacao, { itens, ocasiao, clima, historico }) {
     avaliarHarmonia(classes),
     avaliarCoresAnalogas(classes),
     avaliarVolume(cima, baixo),
-    avaliarTerceiraPeca(base, temSobreposicao, ocasiao),
+    avaliarTerceiraPeca(base, temSobreposicao, ocasioes),
     avaliarFrio(classes, temSobreposicao, clima),
     avaliarHistorico(chaveDaCombinacao(itens, combinacao), historico),
   ].filter(Boolean);
@@ -180,38 +183,40 @@ export function pontuar(combinacao, { itens, ocasiao, clima, historico }) {
   return {
     combinacao,
     pontos: criterios.reduce((soma, criterio) => soma + criterio.pontos, pontosDasPecas),
-    nome: nomearLook(pecas, classes, ocasiao),
+    nome: nomearLook(pecas, classes, ocasioes),
     motivos: motivos.length ? motivos : ['Combinação sem conflitos'],
   };
 }
 
-function sortearBase(candidatas, tipoDaAncora) {
+function sortearBase(candidatas, travadas) {
   const cima = sortearItem(candidatas(TIPO.CIMA));
   const baixo = sortearItem(candidatas(TIPO.BAIXO));
   const unica = sortearItem(candidatas(TIPO.UNICA));
   const temPar = Boolean(cima && baixo);
 
-  const ancoraExigePar = [TIPO.CIMA, TIPO.BAIXO].includes(tipoDaAncora);
-  const usarUnica = unica && !ancoraExigePar
-    && (tipoDaAncora === TIPO.UNICA || !temPar || Math.random() < CHANCE_PECA_UNICA);
+  const exigePar = travadas[TIPO.CIMA] || travadas[TIPO.BAIXO];
+  const usarUnica = unica && !exigePar
+    && (travadas[TIPO.UNICA] || !temPar || Math.random() < CHANCE_PECA_UNICA);
   if (usarUnica) return { [TIPO.UNICA]: unica.id };
   return temPar ? { [TIPO.CIMA]: cima.id, [TIPO.BAIXO]: baixo.id } : null;
 }
 
-/** Sorteia uma combinação; devolve {} quando faltam peças para a base. */
+/** Sorteia uma combinação mantendo as peças travadas; devolve {} quando faltam peças para a base. */
 export function sortearCombinacao(contexto) {
   const { itens, clima } = contexto;
-  const ancora = itens.find(peca => peca.id === contexto.ancora);
-  const candidatas = tipo => (ancora?.tipo === tipo
-    ? [ancora]
+  const travadas = Object.fromEntries(itens
+    .filter(peca => contexto.travadas.includes(peca.id))
+    .map(peca => [peca.tipo, peca]));
+  const candidatas = tipo => (travadas[tipo]
+    ? [travadas[tipo]]
     : itens.filter(peca => peca.tipo === tipo && serveParaOcasiao(peca, contexto)));
 
-  const combinacao = sortearBase(candidatas, ancora?.tipo);
+  const combinacao = sortearBase(candidatas, travadas);
   if (!combinacao) return {};
 
   for (const tipo of [TIPO.SOBREPOSICAO, TIPO.CALCADO, TIPO.BOLSA]) {
-    if (ancora?.tipo === tipo) {
-      combinacao[tipo] = ancora.id;
+    if (travadas[tipo]) {
+      combinacao[tipo] = travadas[tipo].id;
       continue;
     }
     const dispensavel = tipo === TIPO.SOBREPOSICAO && clima !== FRIO;
@@ -262,7 +267,7 @@ export function sugerirLook(contexto, lookAtual) {
 
 /** Sugere trocar um acessório entre o trabalho e a faculdade. */
 export function sugerirAjuste(contexto, look) {
-  if (contexto.ocasiao !== TRABALHO_E_FACULDADE) return '';
+  if (!contexto.ocasioes.includes(TRABALHO_E_FACULDADE)) return '';
   const peca = contexto.itens.find(item =>
     [TIPO.SOBREPOSICAO, TIPO.BOLSA, TIPO.CALCADO].includes(item.tipo)
     && serveParaOcasiao(item, contexto)

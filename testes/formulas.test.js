@@ -6,7 +6,7 @@ import { avaliarHistorico, nomearLook } from '../js/formulas.js';
 
 const DIA = 24 * 60 * 60 * 1000;
 const peca = (id, tipo, nome) => ({ id, tipo, nome, para: [FACULDADE] });
-const nomear = (pecas, ocasiao = FACULDADE) => nomearLook(pecas, pecas.map(classificar), ocasiao);
+const nomear = (pecas, ocasiao = FACULDADE) => nomearLook(pecas, pecas.map(classificar), [ocasiao]);
 const preta = peca('a', TIPO.CIMA, 'blusa preta');
 const calcaPreta = peca('b', TIPO.BAIXO, 'calça preta');
 
@@ -29,7 +29,7 @@ test('penaliza look recente e favorece fórmula consagrada', () => {
 });
 
 test('a pontuação do look considera o histórico', () => {
-  const contexto = { itens: [preta, calcaPreta], ocasiao: FACULDADE, clima: 'Calor' };
+  const contexto = { itens: [preta, calcaPreta], ocasioes: [FACULDADE], clima: 'Calor' };
   const look = { [TIPO.CIMA]: 'a', [TIPO.BAIXO]: 'b' };
   const historico = [{ chave: 'a|b', vezes: 1, ultimoUso: Date.now() }];
   assert.ok(pontuar(look, { ...contexto, historico }).pontos < pontuar(look, contexto).pontos);

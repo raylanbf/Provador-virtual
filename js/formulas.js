@@ -7,7 +7,7 @@ const DIAS_SEM_REPETIR = 28;
 const UM_DIA = 24 * 60 * 60 * 1000;
 
 /** Dá nome ao look pelo padrão de cores; devolve '' quando não reconhece nenhum. */
-export function nomearLook(pecas, classes, ocasiao) {
+export function nomearLook(pecas, classes, ocasioes) {
   const cores = new Set(classes.map(c => c.cor));
   if (pecas.length > 1 && cores.size === 1 && !cores.has(undefined) && !cores.has('estampado')) {
     const [cor] = cores;
@@ -15,7 +15,7 @@ export function nomearLook(pecas, classes, ocasiao) {
   }
   if (pecas.some(peca => peca.tipo === TIPO.SOBREPOSICAO)) return 'Terceira peça';
   if (classes.every(c => c.familia === 'neutro')) {
-    const profissional = [TRABALHO_E_FACULDADE, FACULDADE, TRABALHO].includes(ocasiao);
+    const profissional = [TRABALHO_E_FACULDADE, FACULDADE, TRABALHO].some(o => ocasioes.includes(o));
     return profissional ? 'Elegância discreta' : 'Neutro descomplicado';
   }
   const cromaticas = classes.filter(c => c.familia === 'cromatico');
