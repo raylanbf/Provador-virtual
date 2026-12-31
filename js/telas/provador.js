@@ -156,7 +156,7 @@ function desenharBotaoTravarLook() {
   const travado = tudoTravado();
   $('travar').setAttribute('aria-pressed', travado);
   $('travar').querySelector('.circulo').replaceChildren(criarIcone(travado ? 'cadeado' : 'aberto'));
-  $('travar').lastElementChild.textContent = travado ? 'Destravar look' : 'Travar look';
+  $('travar').lastElementChild.textContent = travado ? 'Destravar Look' : 'Travar Look';
 }
 
 function desenharAlternativa() {

@@ -1,18 +1,13 @@
 :root {
-  --bg: #f9f4ec;
-  --tx: #2c2420;
-  --mu: #75685d;
-  --ln: #e7dccb;
-  --sf: #fffdf9;
-  --on: #fffdf9;
-  --cinza: #f1e8da;
+  --bg: #fbfaf7;
+  --tx: #161616;
+  --mu: #6a6a6a;
+  --ln: #dcdad5;
+  --sf: #fff;
+  --on: #fff;
+  --cinza: #eeedea;
   --hoje: #b4552f;
-  --latao: linear-gradient(#e9d3a4, #b8935a 45%, #8f6c39);
-  --madeira: repeating-linear-gradient(92deg, rgb(140 95 50 / 7%) 0 2px, transparent 2px 9px),
-    linear-gradient(135deg, #ead5b7, #d9bc93);
-  --cabide: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2054%22%3E%3Cpath%20d%3D%22M60%2024v-5c0-4%207-4%207-10a7%207%200%200%200-14%200%22%20fill%3D%22none%22%20stroke%3D%22%23b08d57%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M60%2022C50%2024%2020%2040%208%2046c-5%203-3%207%202%206%2020-6%2035-12%2050-12s30%206%2050%2012c5%201%207-3%202-6C100%2040%2070%2024%2060%2022z%22%20fill%3D%22%23d3a873%22%20stroke%3D%22%23ab7f4d%22%20stroke-width%3D%221.2%22%2F%3E%3C%2Fsvg%3E");
-  --sombra: 0 1px 4px rgb(90 60 30 / 10%);
-  --titulo: "Cormorant Garamond", Georgia, serif;
+  --sombra: 0 1px 4px rgb(0 0 0 / 9%);
   color-scheme: light;
 }
 
@@ -36,11 +31,8 @@ main {
 h1 {
   flex: 1;
   margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font: 700 clamp(1.05rem, 5.6vw, 1.5rem) var(--titulo);
-  letter-spacing: .03em;
+  font-size: clamp(1rem, 5vw, 1.25rem);
+  font-weight: 800;
   white-space: nowrap;
   text-transform: uppercase;
 }
@@ -99,7 +91,7 @@ svg {
   height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -152,8 +144,8 @@ label.c input {
 .topo {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 0;
+  gap: 10px;
+  padding: 12px 0;
 }
 
 .avatar {
@@ -228,8 +220,8 @@ h3 {
 .chips {
   display: flex;
   gap: 8px;
-  margin: 0 -14px 8px;
-  padding: 8px 14px;
+  margin: 0 -14px 10px;
+  padding: 10px 14px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -243,7 +235,7 @@ h3 {
 }
 
 #filtrosDoLook {
-  margin-bottom: 0;
+  border-block: 1px solid var(--ln);
 }
 
 #msg {
@@ -284,15 +276,6 @@ h3 {
   background: none;
 }
 
-/* Armário aberto: madeira em volta e entre os nichos, varão de latão e cabides */
-#tela,
-#lookDeTrabalho {
-  padding: 7px;
-  border-radius: 14px;
-  background: var(--madeira);
-  box-shadow: 0 3px 12px rgb(90 60 30 / 18%);
-}
-
 #tela {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -300,7 +283,7 @@ h3 {
     "cima baixo"
     "sobreposicao baixo"
     "acessorios acessorios";
-  gap: 7px;
+  gap: 10px;
 }
 
 #tela.com-unica {
@@ -324,9 +307,10 @@ h3 {
   flex-direction: column;
   min-width: 0;
   padding: 10px 8px 8px;
-  background: linear-gradient(#fffaf2, #f5ebdc);
-  border-radius: 6px;
-  box-shadow: inset 0 3px 8px rgb(90 60 30 / 16%);
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  box-shadow: var(--sombra);
 }
 
 .cima {
@@ -358,11 +342,10 @@ h3 {
   flex: 1;
   display: grid;
   place-items: center;
-  height: 158px;
-  min-height: 158px;
-  margin: 6px -8px 4px;
+  height: 136px;
+  min-height: 136px;
+  margin: 6px 0 4px;
   position: relative;
-  background: var(--cabide) center 1px / min(92px, 86%) auto no-repeat, var(--latao) 0 4px / 100% 4px no-repeat;
 }
 
 .vitrine img {
@@ -372,13 +355,10 @@ h3 {
   width: calc(100% - 28px);
   height: 100%;
   object-fit: contain;
-  object-position: top;
-  filter: drop-shadow(0 3px 4px rgb(60 40 20 / 18%));
 }
 
 .vazio {
-  max-width: calc(100% - 56px);
-  margin-top: 30px;
+  max-width: calc(100% - 48px);
   color: var(--mu);
   font-size: .75rem;
   text-align: center;
@@ -398,11 +378,11 @@ h3 {
 }
 
 .seta:first-child {
-  left: 0;
+  left: -8px;
 }
 
 .seta:last-child {
-  right: 0;
+  right: -8px;
 }
 
 .n {
@@ -450,29 +430,12 @@ h3 {
 }
 
 .acessorio {
-  padding: 0;
-  background: none;
   box-shadow: none;
 }
 
 .acessorio .vitrine {
-  height: 76px;
-  min-height: 76px;
-  margin-inline: 0;
-  /* Prateleira */
-  background: linear-gradient(#e6cda8, #c9a273) bottom / 100% 6px no-repeat;
-}
-
-.acessorio .miniatura {
-  inset: 0 24px 6px;
-}
-
-.acessorio .miniatura img {
-  object-position: bottom;
-}
-
-.acessorio .vazio {
-  margin-top: 0;
+  height: 72px;
+  min-height: 72px;
 }
 
 .acoes {
@@ -494,8 +457,8 @@ h3 {
 .circulo {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: var(--sf);
   box-shadow: 0 1px 6px rgb(0 0 0 / 16%);
@@ -580,7 +543,7 @@ h3 {
 
 .vitrine .miniatura {
   position: absolute;
-  inset: 27px 18px 0;
+  inset: 0 14px;
   width: auto;
 }
 
@@ -742,7 +705,7 @@ textarea {
   border: 1px solid var(--ln);
   border-radius: 12px;
   background: var(--sf);
-  box-shadow: 0 8px 24px rgb(90 60 30 / 22%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
 }
 
 .cartaoDoDia h2 {
@@ -818,7 +781,7 @@ textarea {
 #lookDeTrabalho {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
+  gap: 10px;
   margin-bottom: 10px;
 }
 
@@ -964,7 +927,6 @@ dialog {
 }
 
 dialog h2 {
-  font: 700 1.35rem var(--titulo);
   margin-top: 0;
 }
 
@@ -996,22 +958,7 @@ nav button {
 }
 
 nav [aria-current] {
-  border-top-color: #b8935a;
+  border-top-color: var(--tx);
   color: var(--tx);
   font-weight: 600;
-}
-
-/* Celulares estreitos */
-@media (max-width: 359px) {
-  h1 svg {
-    display: none;
-  }
-
-  #tela.com-unica {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .cartao h2 {
-    font-size: .62rem;
-  }
 }
