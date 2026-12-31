@@ -180,7 +180,8 @@ label.c input {
   font-size: .88rem;
 }
 
-#avisoDoPerfil:empty {
+#avisoDoPerfil:empty,
+#avisoDosAparelhos:empty {
   display: none;
 }
 

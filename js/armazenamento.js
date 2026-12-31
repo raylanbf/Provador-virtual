@@ -1,10 +1,13 @@
-// Acesso às peças, aos looks e às fotos, dentro do Claude ou só neste navegador.
+// Acesso às peças, aos looks e às fotos: dentro do Claude, só neste navegador ou na nuvem.
 import { ACERVO_INICIAL } from './acervo-inicial.js';
 import { TIPO } from './constantes.js';
+import { estaNaNuvem } from './nuvem.js';
 import { criarPlataformaLocal } from './plataforma-local.js';
+import { criarPlataformaNuvem } from './plataforma-nuvem.js';
 
-export const SO_NESTE_NAVEGADOR = !window.claude;
-const plataforma = window.claude ?? criarPlataformaLocal();
+export const FORA_DO_CLAUDE = !window.claude;
+export const NA_NUVEM = FORA_DO_CLAUDE && estaNaNuvem();
+const plataforma = window.claude ?? (NA_NUVEM ? criarPlataformaNuvem() : criarPlataformaLocal());
 
 let pecas;
 let looks;
@@ -23,7 +26,7 @@ export async function conectar({ aoMudarPecas, aoMudarLooks, aoMudarHistorico, a
   if (!banco || !usuario || !arquivos) throw new Error('Armazenamento indisponível');
 
   const caminho = `data/users/${await usuario.id()}`;
-  if (SO_NESTE_NAVEGADOR) await banco.semear(caminho, ACERVO_INICIAL);
+  if (FORA_DO_CLAUDE && !NA_NUVEM) await banco.semear(caminho, ACERVO_INICIAL);
   fotos = arquivos;
   pecas = banco.collection(caminho);
   looks = banco.collection(`${caminho}/lists/looks`);

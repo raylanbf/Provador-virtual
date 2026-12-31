@@ -1,6 +1,6 @@
 // Ponto de entrada: liga as telas ao estado e carrega os dados.
 import { abrirAba } from './abas.js';
-import { SO_NESTE_NAVEGADOR, conectar } from './armazenamento.js';
+import { FORA_DO_CLAUDE, NA_NUVEM, conectar } from './armazenamento.js';
 import { $ } from './dom.js';
 import { aoAtualizar, atualizarTela, estado } from './estado.js';
 import { desenharTelaArmario, iniciarTelaArmario, mostrarBusca } from './telas/armario.js';
@@ -22,12 +22,24 @@ function mostrarSituacao(texto) {
   $('st').textContent = texto;
 }
 
+function descreverLocal() {
+  if (NA_NUVEM) return ', iguais em todos os seus aparelhos.';
+  return FORA_DO_CLAUDE ? ', guardadas só neste aparelho.' : '.';
+}
+
+function descreverFalha({ status } = {}) {
+  if (!NA_NUVEM) return 'Não consegui carregar o armário.';
+  return status === 401
+    ? 'O código deste aparelho não vale mais. Desconecte e digite o novo em Configurações.'
+    : 'Sem conexão com o armário compartilhado. Vou tentar de novo em instantes.';
+}
+
 async function carregarArmario() {
   try {
     await conectar({
       aoMudarPecas(itens) {
         estado.itens = itens;
-        mostrarSituacao(`${itens.length} peça(s) no armário${SO_NESTE_NAVEGADOR ? ', guardadas só neste navegador.' : '.'}`);
+        mostrarSituacao(`${itens.length} peça(s) no armário${descreverLocal()}`);
         liberarCadastro();
         atualizarTela();
       },
@@ -36,10 +48,10 @@ async function carregarArmario() {
         atualizarTela();
       },
       aoMudarHistorico(historico) { estado.historico = historico; },
-      aoFalhar: () => mostrarSituacao('Não consegui carregar o armário.'),
+      aoFalhar: erro => mostrarSituacao(descreverFalha(erro)),
     });
   } catch {
-    mostrarSituacao(SO_NESTE_NAVEGADOR
+    mostrarSituacao(FORA_DO_CLAUDE
       ? 'Este navegador não permitiu guardar dados. Saia do modo anônimo e tente de novo.'
       : 'Entre na sua conta do Claude para salvar peças.');
   }

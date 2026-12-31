@@ -1,7 +1,9 @@
 // Painel de configurações: foto de perfil, atalhos de manutenção e preferências.
 import { abrirAba } from '../abas.js';
+import { FORA_DO_CLAUDE, NA_NUVEM } from '../armazenamento.js';
 import { $, criar, criarIcone } from '../dom.js';
 import { prepararFotoDePerfil } from '../imagem.js';
+import { desligarNuvem, ligarNuvem } from '../nuvem.js';
 
 const CHAVE_DA_FOTO = 'fotoDePerfil';
 
@@ -39,6 +41,41 @@ function aoRemoverFoto() {
   desenharPerfil();
 }
 
+const avisarSobreAparelhos = texto => { $('avisoDosAparelhos').textContent = texto; };
+
+async function aoConectar(evento) {
+  evento.preventDefault();
+  $('conectar').disabled = true;
+  try {
+    await ligarNuvem($('codigo').value, avisarSobreAparelhos);
+    location.reload();
+  } catch (erro) {
+    avisarSobreAparelhos(erro.status === 401
+      ? 'Código incorreto. Confira e tente de novo.'
+      : 'Não consegui conectar. Nada foi apagado; tente de novo.');
+    $('conectar').disabled = false;
+  }
+}
+
+async function aoDesconectar() {
+  $('desconectar').disabled = true;
+  try {
+    await desligarNuvem();
+    location.reload();
+  } catch {
+    avisarSobreAparelhos('Não consegui desconectar. Tente de novo.');
+    $('desconectar').disabled = false;
+  }
+}
+
+function iniciarAparelhos() {
+  $('aparelhos').hidden = !FORA_DO_CLAUDE;
+  $('formDoCodigo').hidden = NA_NUVEM;
+  $('conectado').hidden = !NA_NUVEM;
+  $('formDoCodigo').onsubmit = aoConectar;
+  $('desconectar').onclick = aoDesconectar;
+}
+
 function abrirTela(id) {
   $('config').close();
   abrirAba(id);
@@ -58,5 +95,6 @@ export function iniciarConfig() {
   $('irParaCadastro').onclick = () => abrirTela('novo');
   $('irParaArmario').onclick = () => abrirTela('armario');
   $('irParaSalvos').onclick = () => abrirTela('salvos');
+  iniciarAparelhos();
   desenharPerfil();
 }

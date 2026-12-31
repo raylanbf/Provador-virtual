@@ -1,5 +1,5 @@
 import {
-  SO_NESTE_NAVEGADOR, atualizarPeca, criarLook, looksDisponiveis, obterIA, registrarUsoDoLook,
+  FORA_DO_CLAUDE, atualizarPeca, criarLook, looksDisponiveis, obterIA, registrarUsoDoLook,
 } from '../armazenamento.js';
 import {
   chaveDaCombinacao, pecasDaCombinacao, serveParaOcasiao, sugerirAjuste, sugerirAlternativa, sugerirLook,
@@ -272,10 +272,12 @@ async function aoRegistrarUso() {
   }
   $('usei').disabled = true;
   try {
-    for (const peca of pecas) await atualizarPeca(peca.id, { usos: (peca.usos || 0) + 1 });
     const chave = chaveDaCombinacao(estado.itens, estado.selecao);
     const usoAnterior = estado.historico.find(uso => uso.chave === chave);
-    await registrarUsoDoLook(chave, (usoAnterior?.vezes || 0) + 1);
+    await Promise.all([
+      ...pecas.map(peca => atualizarPeca(peca.id, { usos: (peca.usos || 0) + 1 })),
+      registrarUsoDoLook(chave, (usoAnterior?.vezes || 0) + 1),
+    ]);
     mostrarMensagem('Uso registrado.');
   } catch {
     avisarFalhaAoSalvar();
@@ -301,7 +303,7 @@ export function iniciarTelaProvador() {
   $('salvar').onclick = aoSalvarLook;
   $('usei').onclick = aoRegistrarUso;
   $('capsula').onchange = atualizarTela;
-  $('usarIA').parentElement.hidden = SO_NESTE_NAVEGADOR;
+  $('usarIA').parentElement.hidden = FORA_DO_CLAUDE;
   lembrarPreferenciaDeIA();
   obterIA().then(recurso => { ia = recurso; }).catch(() => {});
 }

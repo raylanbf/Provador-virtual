@@ -40,5 +40,9 @@ export function padronizarLegenda(legenda, tipo, estilo, ocasioes) {
 export const nomeDaPeca = peca => peca.standardizedCaption
   || padronizarLegenda(legendaOriginal(peca), peca.tipo, peca.estilo, ocasioesDaPeca(peca));
 
-// A foto pode ser uma data URL, um arquivo do acervo inicial ou, no Claude, o id de um envio.
-export const urlDaFoto = ({ foto }) => (/^(data:|imagens\/)/.test(foto) ? foto : `/_blob/${foto}`);
+// A foto pode ser uma data URL, um arquivo do acervo inicial, um envio à nuvem ou, no Claude, um id.
+export function urlDaFoto({ foto }) {
+  if (/^(data:|imagens\/)/.test(foto)) return foto;
+  if (foto.startsWith('nuvem/')) return `/api/foto?id=${foto.slice('nuvem/'.length)}`;
+  return `/_blob/${foto}`;
+}

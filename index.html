@@ -83,6 +83,18 @@
  <button type="button" class="atalho" id="irParaCadastro">Adicionar peça<svg aria-hidden="true"><use href="#i-direita"/></svg></button>
  <button type="button" class="atalho" id="irParaArmario">Editar ou remover peças<svg aria-hidden="true"><use href="#i-direita"/></svg></button>
  <button type="button" class="atalho" id="irParaSalvos">Looks salvos<svg aria-hidden="true"><use href="#i-direita"/></svg></button>
+ <section id="aparelhos" hidden>
+  <h3>Sincronizar aparelhos</h3>
+  <form id="formDoCodigo">
+   <label>Código do armário<input id="codigo" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
+   <button class="w" id="conectar">Conectar este aparelho</button>
+  </form>
+  <div id="conectado" hidden>
+   <p>Este aparelho está conectado: o que você muda aqui aparece nos outros.</p>
+   <button type="button" class="w" id="desconectar">Desconectar este aparelho</button>
+  </div>
+  <p id="avisoDosAparelhos" role="status"></p>
+ </section>
  <h3>Preferências</h3>
  <label class="c"><input type="checkbox" role="switch" id="capsula">Só cápsula (Basic)</label>
  <label class="c"><input type="checkbox" role="switch" id="usarIA">Usar IA (opcional)</label>

@@ -12,13 +12,22 @@ npm test     # testa as regras de combinação
 As peças, os looks e o histórico ficam guardados no navegador (IndexedDB). As peças de
 `js/acervo-inicial.js` são cadastradas na primeira visita.
 
+## Sincronizar aparelhos
+
+Em Configurações, quem digitar o código do armário passa a usar o armário compartilhado, guardado
+de forma privada no Vercel Blob. Ao conectar, os dados do aparelho são somados aos que já estão lá.
+Precisa das variáveis `CODIGO_DO_ARMARIO` (16 ou mais letras e números) e `BLOB_READ_WRITE_TOKEN`
+no projeto da Vercel; o código nunca entra no repositório. `npx serve` não executa a pasta `api/`.
+
 ## Estrutura
 
 - `js/combinacao.js`: regras que montam e pontuam os looks
 - `js/formulas.js`: nomes de look e uso do histórico
 - `js/abas.js`: navegação entre as telas
 - `js/telas/`: uma tela por arquivo
-- `js/armazenamento.js` e `js/plataforma-local.js`: gravação dos dados
+- `js/armazenamento.js` e `js/plataforma-*.js`: gravação dos dados, no aparelho ou na nuvem
+- `js/nuvem.js` e `js/fusao.js`: conexão de um aparelho e junção dos armários
+- `api/`: servidor do armário compartilhado
 
 ## Créditos
 

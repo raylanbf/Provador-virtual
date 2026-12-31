@@ -1,6 +1,7 @@
 // Imita, com IndexedDB, a parte de window.claude que o app usa. Vale para hospedagens como a Vercel.
 const BANCO = 'provador';
 const TABELA = 'docs';
+const USUARIO = 'local';
 
 function abrirBanco() {
   return new Promise((resolve, reject) => {
@@ -87,13 +88,31 @@ function criarBanco() {
     });
   }
 
-  return { collection, semear };
+  /** Documentos de uma coleção no formato { id: valor }. */
+  async function lerTudo(caminho) {
+    const intervalo = IDBKeyRange.bound([caminho], [caminho, []]);
+    const registros = await transacao('readonly', tabela => tabela.getAll(intervalo));
+    return Object.fromEntries(registros.map(({ id, v }) => [id, v]));
+  }
+
+  return { collection, semear, lerTudo };
+}
+
+/** Tudo o que está guardado neste navegador, para levar ao armário compartilhado. */
+export async function lerArmarioLocal(acervo) {
+  const banco = criarBanco();
+  const caminho = `data/users/${USUARIO}`;
+  await banco.semear(caminho, acervo);
+  const [pecas, looks, usos] = await Promise.all(
+    [caminho, `${caminho}/lists/looks`, `${caminho}/lists/usos`].map(banco.lerTudo),
+  );
+  return { pecas, looks, usos };
 }
 
 export function criarPlataformaLocal() {
   const recursos = {
     db: criarBanco(),
-    user: { id: async () => 'local' },
+    user: { id: async () => USUARIO },
     assets: { upload: async blob => ({ id: await lerComoDataUrl(blob) }) },
   };
   // Pede ao navegador para não descartar os dados quando faltar espaço.
