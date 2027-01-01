@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Provador virtual</title>
+<meta name="theme-color" content="#fbfaf7">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icones/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<script src="js/tema.js"></script>
 <meta name="claude:search" content="Um armário digital: cadastre roupas com foto e receba um look principal e uma alternativa por ocasião. Pensado para celular.">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilos.css">
@@ -103,6 +108,12 @@
   </div>
  </div>
  <p id="avisoDoPerfil" role="status"></p>
+ <h3 id="tituloDoTema">Tema</h3>
+ <div id="temas" class="segmentado" role="group" aria-labelledby="tituloDoTema">
+  <button type="button" data-opcao="claro">Claro</button>
+  <button type="button" data-opcao="escuro">Escuro</button>
+  <button type="button" data-opcao="automatico">Automático</button>
+ </div>
  <h3>Manutenção rápida</h3>
  <button type="button" class="atalho" id="irParaCadastro">Adicionar peça<svg aria-hidden="true"><use href="#i-direita"/></svg></button>
  <button type="button" class="atalho" id="irParaArmario">Editar ou remover peças<svg aria-hidden="true"><use href="#i-direita"/></svg></button>

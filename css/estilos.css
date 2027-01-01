@@ -11,6 +11,34 @@
   color-scheme: light;
 }
 
+[data-tema="escuro"] {
+  --bg: #151412;
+  --tx: #f3f0ea;
+  --mu: #a8a39a;
+  --ln: #3a3732;
+  --sf: #201e1b;
+  --on: #161616;
+  --cinza: #2e2b27;
+  --sombra: 0 1px 4px rgb(0 0 0 / 40%);
+  color-scheme: dark;
+}
+
+/* As fotos têm fundo transparente: no escuro, ficam sobre claro para roupa preta aparecer. */
+[data-tema="escuro"] .vitrine {
+  --tx: #161616;
+  --mu: #5f5b54;
+  border-radius: 10px;
+  background: #ece8e1;
+}
+
+[data-tema="escuro"] :is(.disponivel .miniatura, .g img, .mini img, #dlg img, .conteudo > img) {
+  background: #ece8e1;
+}
+
+[data-tema="escuro"] .conteudo > img {
+  border-radius: 12px;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -886,8 +914,8 @@ figure {
   left: 6px;
   padding: 1px 6px;
   border-radius: 6px;
-  background: var(--tx);
-  color: var(--on);
+  background: #161616;
+  color: #fff;
   font-size: .6rem;
 }
 

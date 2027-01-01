@@ -1,4 +1,4 @@
-// Painel de configurações: foto de perfil, atalhos de manutenção e preferências.
+// Painel de configurações: foto de perfil, tema, atalhos de manutenção e preferências.
 import { abrirAba } from '../abas.js';
 import { FORA_DO_CLAUDE, NA_NUVEM } from '../armazenamento.js';
 import { $, criar, criarIcone } from '../dom.js';
@@ -76,6 +76,24 @@ function iniciarAparelhos() {
   $('desconectar').onclick = aoDesconectar;
 }
 
+function desenharTema() {
+  document.querySelectorAll('#temas button').forEach(botao => {
+    const escolhido = botao.dataset.opcao === window.tema.atual();
+    botao.classList.toggle('p', escolhido);
+    botao.setAttribute('aria-pressed', escolhido);
+  });
+}
+
+function iniciarTema() {
+  document.querySelectorAll('#temas button').forEach(botao => {
+    botao.onclick = () => {
+      window.tema.escolher(botao.dataset.opcao);
+      desenharTema();
+    };
+  });
+  desenharTema();
+}
+
 function abrirTela(id) {
   $('config').close();
   abrirAba(id);
@@ -95,6 +113,7 @@ export function iniciarConfig() {
   $('irParaCadastro').onclick = () => abrirTela('novo');
   $('irParaArmario').onclick = () => abrirTela('armario');
   $('irParaSalvos').onclick = () => abrirTela('salvos');
+  iniciarTema();
   iniciarAparelhos();
   desenharPerfil();
 }
